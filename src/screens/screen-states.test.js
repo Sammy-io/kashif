@@ -121,3 +121,23 @@ test('Forecast failures return a recovery message instead of a blank or inaccura
     assert.ok(errors.length>=2);
   } finally { console.error=old; }
 });
+
+test('Integrated safer card contains the detailed reasons and both original Compare actions',()=>{
+  for(const language of ['ar','en']){
+    const business=bakery(language);
+    const draft=draftFor(business,language);
+    draft.buy.enabled=true;
+    const state={draft,status:'ready'};
+    const html=render(TryDecision,{business,decisionState:state},language);
+    const card=html.match(/<section class="safer-plan-card"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(card);
+    assert.equal((card.match(/<button/g)||[]).length,2);
+    assert.ok(card.includes('11,150') && card.includes('3,600') && card.includes('2,050'));
+    assert.ok(card.includes(language==='ar'?'ليش':'Why not'));
+    draft.bounce.enabled=true;
+    const fallback=render(TryDecision,{business,decisionState:state},language).match(/<section class="safer-plan-card"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(fallback);
+    assert.equal((fallback.match(/<button/g)||[]).length,1);
+  }
+});
+

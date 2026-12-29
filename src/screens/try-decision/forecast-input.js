@@ -1,4 +1,6 @@
 import { calculateForecast } from '../../calculation/forecast.js';
+import { purchasePlans } from '../../calculation/comparison.js';
+import { cashAtStartOf, explainFirstUnsafeDay } from '../../calculation/purchase-reasons.js';
 
 // The saved business and the calculation use different names for the same facts.
 // This is the only place that translates between them.
@@ -32,8 +34,24 @@ export function canForecast(business) {
   return business.cashAtStart !== null && business.safetyLimit !== null;
 }
 
-export function forecastBusiness(business, decisions = [], employerRate) {
+function inputWithRate(business, employerRate) {
   const input = toForecastInput(business);
   if (employerRate !== undefined) input.employerSocialSecurityRate = employerRate;
-  return calculateForecast(input, decisions);
+  return input;
+}
+
+export function forecastBusiness(business, decisions = [], employerRate) {
+  return calculateForecast(inputWithRate(business, employerRate), decisions);
+}
+
+export function saferPlansFor(business, decisions, employerRate) {
+  const input = inputWithRate(business, employerRate);
+  const advice = purchasePlans(input, decisions);
+  if (!advice) return null;
+  const wait = advice.plans.find(plan => plan.kind === 'wait');
+  return {
+    ...advice,
+    failure: advice.status === 'not-needed' ? null : explainFirstUnsafeDay(input, decisions, advice.originalResult),
+    cashWhenWaitEnds: wait ? cashAtStartOf(wait.decision.month, advice.withoutPurchaseResult) : null,
+  };
 }
