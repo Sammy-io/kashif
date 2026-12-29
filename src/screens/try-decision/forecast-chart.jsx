@@ -27,7 +27,7 @@ function useWidth() {
   return [ref, width];
 }
 
-export function ForecastChart({ result, safetyLimit }) {
+export function ForecastChart({ result, baseline, safetyLimit }) {
   const { language } = useLanguage();
   const words = useWords(tryDecisionWords);
   const [ref, width] = useWidth();
@@ -39,6 +39,7 @@ export function ForecastChart({ result, safetyLimit }) {
           <ChartDrawing
             layout={layOutChart({
               dailyBalances: result.dailyBalances,
+              baselineBalances: baseline?.dailyBalances,
               lowestDay: result.lowestDay,
               safetyLimit,
               width,
@@ -63,7 +64,7 @@ export function ForecastChart({ result, safetyLimit }) {
 }
 
 function ChartDrawing({ layout, width, language, limitLabel, lowestLabel }) {
-  const { lineParts, lowest, limit, zero, months } = layout;
+  const { lineParts, baselinePath, lowest, limit, zero, months } = layout;
   const monthLinesEnd = chartSpace.height - chartSpace.monthNames;
 
   return (
@@ -86,6 +87,8 @@ function ChartDrawing({ layout, width, language, limitLabel, lowestLabel }) {
         </text>
       )}
       <line className="chart-limit" x1={0} x2={width} y1={limit.y} y2={limit.y} />
+
+      {baselinePath && <path className="chart-baseline" d={baselinePath} />}
 
       {lineParts.map(({ isBelow, path }) => (
         <path key={path} className={isBelow ? 'chart-line is-below' : 'chart-line'} d={path} />
