@@ -1,0 +1,164 @@
+.try-decision {
+  display: grid;
+  gap: 32px;
+}
+
+.forecast-answer {
+  max-inline-size: 36em;
+  text-wrap: balance;
+}
+
+.forecast-answer.is-safe {
+  color: var(--color-safe);
+}
+
+.forecast-answer.is-below {
+  color: var(--color-below-limit);
+}
+
+/* Lets the chart shrink with the page instead of holding it open. */
+.forecast-chart {
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.forecast-chart svg {
+  display: block;
+}
+
+.chart-rule {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.chart-limit {
+  stroke: var(--color-below-limit);
+  stroke-width: 2;
+  stroke-dasharray: 0 6;
+  stroke-linecap: round;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chart-line.is-below {
+  stroke: var(--color-below-limit);
+}
+
+.chart-dot {
+  fill: var(--color-text);
+  stroke: var(--color-page);
+  stroke-width: 2;
+}
+
+.chart-dot.is-below {
+  fill: var(--color-below-limit);
+}
+
+/* The page-coloured edge keeps words readable where they cross a line. */
+.chart-label {
+  fill: var(--color-text);
+  stroke: var(--color-page);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: var(--text-label);
+}
+
+.chart-label.is-strong {
+  font-weight: var(--weight-strong);
+}
+
+.chart-month {
+  fill: var(--color-text-quiet);
+  font-size: var(--text-label);
+}
+
+.month-boxes-heading {
+  margin: 0;
+  margin-block-end: 12px;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.month-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month-box {
+  display: grid;
+  align-content: start;
+  padding: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--corner);
+}
+
+.month-box.is-below {
+  border-color: var(--color-below-limit);
+}
+
+.month-box-name,
+.month-box-state {
+  font-size: var(--text-label);
+}
+
+.month-box-name {
+  color: var(--color-text-quiet);
+}
+
+.month-box-amount {
+  font-weight: var(--weight-strong);
+}
+
+.month-box-state {
+  color: var(--color-safe);
+}
+
+.month-box.is-below .month-box-state {
+  color: var(--color-below-limit);
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.notice-action {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap-size);
+  padding-inline: 20px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--corner);
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.notice-action.is-main {
+  background: var(--color-text);
+  color: var(--color-page);
+}
+
+@media (min-width: 720px) {
+  .month-boxes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .month-box {
+    padding: 12px;
+  }
+}
