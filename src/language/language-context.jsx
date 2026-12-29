@@ -1,11 +1,12 @@
-import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
+import { loadLanguage, saveLanguage } from '../storage/language-storage.js';
 
 const directions = { ar: 'rtl', en: 'ltr' };
 
 const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState('ar');
+  const [language, setLanguage] = useState(loadLanguage);
 
   // Set on <html> so the whole page flips, and before the browser paints
   // so nobody sees new words in the old direction.
@@ -13,6 +14,8 @@ export function LanguageProvider({ children }) {
     document.documentElement.lang = language;
     document.documentElement.dir = directions[language];
   }, [language]);
+
+  useEffect(() => saveLanguage(language), [language]);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage }}>
