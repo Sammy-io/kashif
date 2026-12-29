@@ -4,6 +4,7 @@ import { useLanguage, useWords } from '../../language/language-context.jsx';
 import { hasNumbers } from '../../storage/empty-business.js';
 import { loadDecisionDraft, saveDecisionDraft } from '../../storage/decision-storage.js';
 import { DecisionControls } from './decision-controls.jsx';
+import { SaferPlanCard } from './safer-plan-card.jsx';
 import { validateDecisions } from './decision-draft.js';
 import { ForecastAnswer } from './forecast-answer.jsx';
 import { ForecastChart } from './forecast-chart.jsx';
@@ -23,7 +24,7 @@ function readForecast(business, decisions, rate) {
   }
 }
 
-export function TryDecision({ business, storageStatus, onBusinessChange }) {
+export function TryDecision({ business, storageStatus, onBusinessChange, onCompare }) {
   const { language } = useLanguage();
   const words = useWords(tryDecisionWords);
 
@@ -48,10 +49,10 @@ export function TryDecision({ business, storageStatus, onBusinessChange }) {
     );
   }
 
-  return <DecisionForecast business={business} />;
+  return <DecisionForecast business={business} onCompare={onCompare} />;
 }
 
-function DecisionForecast({ business }) {
+function DecisionForecast({ business, onCompare }) {
   const { language } = useLanguage();
   const words = useWords(tryDecisionWords);
   const [saved, setSaved] = useState(() => loadDecisionDraft(business, language));
@@ -78,8 +79,10 @@ function DecisionForecast({ business }) {
           <ForecastChart result={result} baseline={hasDecisions ? baseline : undefined} safetyLimit={business.safetyLimit} />
           <MonthBoxes monthly={result.monthly} safetyLimit={business.safetyLimit} />
         </div>
-        <DecisionControls business={business} draft={saved.draft} validation={validation}
+        <div><DecisionControls business={business} draft={saved.draft} validation={validation}
           onChange={changeDecision} storageStatus={saved.status} />
+          <SaferPlanCard business={business} validation={validation} draft={saved.draft} onCompare={onCompare} result={result} />
+        </div>
       </div>
     </div>
   );
@@ -101,3 +104,4 @@ function Notice({ message, linkText, children }) {
     </>
   );
 }
+

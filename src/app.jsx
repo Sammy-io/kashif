@@ -15,14 +15,16 @@ const screens = {
 };
 
 // An empty or mistyped address opens the first screen instead of a blank page.
-function readScreenId() {
-  const id = window.location.hash.replace('#/', '');
+function readScreenId(hash) {
+  const id = hash.replace('#/', '').split('?')[0];
   return Object.hasOwn(screens, id) ? id : 'my-money';
 }
 
 export function App() {
   const words = useWords(sharedWords);
-  const [screenId, setScreenId] = useState(readScreenId);
+  const [route, setRoute] = useState(() => window.location.hash);
+  const screenId = readScreenId(route);
+  const [comparisonDraft, setComparisonDraft] = useState(null);
 
   // Kept here, above the screens, because all three screens need the same numbers.
   const [saved, setSaved] = useState(loadBusiness);
@@ -37,7 +39,11 @@ export function App() {
 
   // The address decides the screen, so the phone's back button and a refresh both work.
   useEffect(() => {
-    const showScreen = () => setScreenId(readScreenId());
+    const showScreen = () => {
+      const next = readScreenId(window.location.hash);
+      if (next !== 'compare') setComparisonDraft(null);
+      setRoute(window.location.hash);
+    };
     window.addEventListener('hashchange', showScreen);
     return () => window.removeEventListener('hashchange', showScreen);
   }, []);
@@ -47,6 +53,12 @@ export function App() {
   }, [words.appName]);
 
   const Screen = screens[screenId];
+  const comparisonKind = new URLSearchParams(route.split('?')[1] ?? '').get('plan');
+
+  function openComparison(draft, kind) {
+    setComparisonDraft(draft);
+    window.location.hash = '#/compare?plan=' + encodeURIComponent(kind);
+  }
 
   return (
     <>
@@ -57,8 +69,13 @@ export function App() {
           storageStatus={saved.status}
           onBusinessChange={changeBusiness}
           onStartAgain={startAgain}
+          onCompare={openComparison}
+          comparisonDraft={comparisonDraft}
+          comparisonKind={comparisonKind}
         />
       </main>
     </>
   );
 }
+
+
