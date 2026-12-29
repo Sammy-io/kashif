@@ -18,6 +18,7 @@ export function toForecastInput(business) {
       amount: item.amount,
       frequency: item.howOften === 'every-day' ? 'daily' : 'monthly',
       day: item.dayOfMonth,
+      varies: item.varies === true,
     })),
     checks: business.checks.map((check) => ({
       id: check.id,

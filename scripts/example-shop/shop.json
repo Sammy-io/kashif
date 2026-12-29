@@ -1,0 +1,55 @@
+{
+  "id": "example",
+  "madeUp": true,
+  "safetyLimit": 2000000,
+  "startingBalance": 10000000,
+  "balances": {},
+  "bills": [
+    {
+      "name": "Rent",
+      "direction": "out",
+      "amount": 900000,
+      "frequency": "monthly",
+      "day": 1
+    },
+    {
+      "name": "Salaries",
+      "direction": "out",
+      "amount": 2200000,
+      "frequency": "monthly",
+      "day": 5
+    },
+    {
+      "name": "Electricity and gas",
+      "direction": "out",
+      "amount": 1000000,
+      "frequency": "monthly",
+      "day": 10
+    },
+    {
+      "name": "Flour supplier",
+      "direction": "out",
+      "amount": 4300000,
+      "frequency": "monthly",
+      "day": 15
+    }
+  ],
+  "plans": [
+    {
+      "price": 4500000,
+      "start": 0,
+      "payments": 1
+    },
+    {
+      "price": 4500000,
+      "start": 0,
+      "payments": 4
+    }
+  ],
+  "pastPurchases": [
+    {
+      "expected": 600000,
+      "actual": 450000
+    }
+  ]
+}

@@ -3,7 +3,7 @@ const FILS_PER_DINAR = 1000;
 const MAX_DINAR_DIGITS = 9;
 
 // Phones in Jordan often type Arabic digits and separators.
-function toLatinDigits(text) {
+export function toLatinDigits(text) {
   return text
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))

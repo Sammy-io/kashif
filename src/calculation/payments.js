@@ -66,14 +66,16 @@ function inForecastMonth(month, months, label) {
   return month;
 }
 
-export function forecastMonths(firstMonth) {
+export const FORECAST_MONTHS = 6;
+
+export function forecastMonths(firstMonth, count = FORECAST_MONTHS) {
   monthMs(firstMonth, 'firstMonth');
-  return Array.from({ length: 6 }, (_, index) => addMonths(firstMonth, index));
+  return Array.from({ length: count }, (_, index) => addMonths(firstMonth, index));
 }
 
-export function forecastDates(firstMonth) {
+export function forecastDates(firstMonth, count = FORECAST_MONTHS) {
   const start = monthMs(firstMonth, 'firstMonth');
-  const end = monthMs(addMonths(firstMonth, 6), 'end month');
+  const end = monthMs(addMonths(firstMonth, count), 'end month');
   const dates = [];
   for (let day = start; day < end; day += DAY_MS) dates.push(iso(day));
   return dates;
@@ -94,7 +96,7 @@ export function employmentCost(salary, employerSocialSecurityRate = 14.25) {
 }
 
 /**
- * Business: { startingBalance, safetyLimit, firstMonth, employerSocialSecurityRate?,
+ * Business: { startingBalance, safetyLimit, firstMonth, monthsAhead? (6), employerSocialSecurityRate?,
  *   salaryDay?, regularItems: [{name,direction,amount,frequency,day?}],
  *   checks: [{id,counterparty,direction,amount,date}] }
  * Decision: {kind:'buy',enabled,name,price,month,paymentMode:'once'|'installments'} |
@@ -106,8 +108,8 @@ export function buildPayments(business, decisions = []) {
   if (!business || typeof business !== 'object') throw new TypeError('business is required');
   assertFils(business.startingBalance, 'startingBalance');
   assertFils(business.safetyLimit, 'safetyLimit');
-  const months = forecastMonths(business.firstMonth);
-  const dates = forecastDates(business.firstMonth);
+  const months = forecastMonths(business.firstMonth, business.monthsAhead);
+  const dates = forecastDates(business.firstMonth, business.monthsAhead);
   const start = dates[0];
   const end = dates.at(-1);
   const items = business.regularItems ?? [];

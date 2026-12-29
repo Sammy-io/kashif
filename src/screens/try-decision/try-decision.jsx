@@ -1,6 +1,7 @@
 import { useWords } from '../../language/language-context.jsx';
 import { hasNumbers } from '../../storage/empty-business.js';
 import { DecisionControls } from './decision-controls.jsx';
+import { DecisionInsights } from './decision-insights.jsx';
 import { SaferPlanCard } from './safer-plan-card.jsx';
 import { validateDecisions } from './decision-draft.js';
 import { ForecastAnswer } from './forecast-answer.jsx';
@@ -81,6 +82,7 @@ function DecisionForecast({ business, onCompare, saved, onDecisionChange }) {
           <SaferPlanCard business={business} validation={validation} draft={saved.draft} onCompare={onCompare} result={result} />
         </div>
       </div>
+      <DecisionInsights business={business} validation={validation} />
     </div>
   );
 }
