@@ -1,0 +1,49 @@
+.safer-plan,
+.safer-plan-other {
+  display: grid;
+  gap: 8px;
+}
+
+.safer-plan {
+  padding: 16px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--corner);
+}
+
+.safer-plan-other {
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--color-line);
+}
+
+.safer-plan h2,
+.safer-plan h3,
+.safer-plan p {
+  margin: 0;
+}
+
+.safer-plan h2,
+.safer-plan h3 {
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.safer-plan-lowest {
+  color: var(--color-safe);
+}
+
+/* A laptop shows the plan under the chart, so it is seen without scrolling past the decisions. */
+@media (min-width: 900px) {
+  .decision-layout {
+    grid-template-rows: auto 1fr;
+  }
+
+  .decision-layout .decision-controls {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .safer-plan {
+    grid-column: 1;
+    align-self: start;
+  }
+}

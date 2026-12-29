@@ -74,4 +74,37 @@ export const tryDecisionWords = {
   decisionStorageUnreadable: { en: 'We could not read your saved decisions. Enter them again.', ar: 'ما قدرنا نقرأ قراراتك المحفوظة. اكتبها من جديد.' },
   baselineLine: { en: 'Without decisions', ar: 'بدون قرارات' },
   decisionLine: { en: 'With decisions', ar: 'مع القرارات' },
+
+  saferPlan: { en: 'A safer plan', ar: 'خطة آمنة أكثر' },
+  waitUntil: { en: 'Wait until {month}, the first safe month', ar: 'استنى لشهر {month}، أول شهر آمن للشراء' },
+  waitUntilInParts: {
+    en: 'Wait until {month}, the first safe month to pay in 3 parts',
+    ar: 'استنى لشهر {month}، أول شهر آمن للدفع على 3 دفعات',
+  },
+  whyNot: {
+    en: 'Why not {month}? On {date}, {payment} ({amount}) leaves you with {money}, below your safety limit.',
+    ar: 'ليش مش {month}؟ يوم {date}، بعد دفع {payment} ({amount}) بضل معك {money}، تحت حد الأمان.',
+  },
+  whyNotNoPayment: {
+    en: 'Why not {month}? On {date} you would have {money}, below your safety limit.',
+    ar: 'ليش مش {month}؟ يوم {date} رح يكون معك {money}، تحت حد الأمان.',
+  },
+  workerSalary: { en: "the new worker's salary", ar: 'راتب العامل الجديد' },
+  whyWait: {
+    en: 'Why {month}? You would start it with {cash}, and no day in the 6 months drops below your limit.',
+    ar: 'ليش {month}؟ بتبدأ الشهر ومعك {cash}، وولا يوم بالست شهور بنزل تحت حد الأمان.',
+  },
+  payMonthly: { en: 'Pay {money} a month for 3 months', ar: 'ادفع {money} بالشهر لمدة 3 شهور' },
+  payAboutMonthly: { en: 'Pay about {money} a month for 3 months', ar: 'ادفع تقريباً {money} بالشهر لمدة 3 شهور' },
+  startingIn: { en: 'Or start in {month}:', ar: 'أو ابدأ من شهر {month}:' },
+  planLowestDay: { en: 'Lowest day: {date}, with {money}.', ar: 'أقل يوم: {date}، ومعك فيه {money}.' },
+  noSafeMonth: { en: 'No safe month found in the next 6 months', ar: 'ما لقينا شهر آمن بالست شهور الجاي' },
+  noSafePlan: {
+    en: 'Waiting or paying in 3 parts is not enough in the next 6 months. Neither plan is safe.',
+    ar: 'لو استنيت أو دفعت على 3 دفعات، ما بكفي بالست شهور الجاي. ولا خطة منهم آمنة.',
+  },
+  unsafeWithoutPurchase: {
+    en: 'Even without this purchase, on {date} you would have {money}, below your safety limit.',
+    ar: 'حتى بدون هالشراء، يوم {date} رح يكون معك {money}، تحت حد الأمان.',
+  },
 };

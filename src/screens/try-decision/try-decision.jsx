@@ -7,15 +7,17 @@ import { DecisionControls } from './decision-controls.jsx';
 import { validateDecisions } from './decision-draft.js';
 import { ForecastAnswer } from './forecast-answer.jsx';
 import { ForecastChart } from './forecast-chart.jsx';
-import { canForecast, forecastBusiness } from './forecast-input.js';
+import { canForecast, forecastBusiness, saferPlansFor } from './forecast-input.js';
 import { MonthBoxes } from './month-boxes.jsx';
+import { SaferPlanCard } from './safer-plan-card.jsx';
 import { tryDecisionWords } from './try-decision-words.js';
 import './try-decision.css';
 import './decision-controls.css';
+import './safer-plan-card.css';
 
-function readForecast(business, decisions, rate) {
+function tryToWorkOut(calculate) {
   try {
-    return forecastBusiness(business, decisions, rate);
+    return calculate();
   } catch (error) {
     // The owner sees a plain message. The exact reason is for us.
     console.error(error);
@@ -56,10 +58,13 @@ function DecisionForecast({ business }) {
   const words = useWords(tryDecisionWords);
   const [saved, setSaved] = useState(() => loadDecisionDraft(business, language));
   const validation = validateDecisions(business, saved.draft);
-  const baseline = readForecast(business);
+  const baseline = tryToWorkOut(() => forecastBusiness(business));
   const hasDecisions = validation.decisions.length > 0;
-  const result = hasDecisions ? readForecast(business, validation.decisions, validation.rate) : baseline;
-  if (!baseline || !result) return <Notice message={words.failed} linkText={words.backToMoney} />;
+  const result = hasDecisions
+    ? tryToWorkOut(() => forecastBusiness(business, validation.decisions, validation.rate))
+    : baseline;
+  const advice = tryToWorkOut(() => saferPlansFor(business, validation.decisions, validation.rate));
+  if (!baseline || !result || !advice) return <Notice message={words.failed} linkText={words.backToMoney} />;
 
   function changeDecision(kind, field, value) {
     const draft = { ...saved.draft, [kind]: { ...saved.draft[kind], [field]: value } };
@@ -80,6 +85,7 @@ function DecisionForecast({ business }) {
         </div>
         <DecisionControls business={business} draft={saved.draft} validation={validation}
           onChange={changeDecision} storageStatus={saved.status} />
+        <SaferPlanCard advice={advice} business={business} purchaseMonth={saved.draft.buy.month} />
       </div>
     </div>
   );
