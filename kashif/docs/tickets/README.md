@@ -1,20 +1,37 @@
 # Tickets
 
-Built in this order. The first three are 01, 02 and 03. After 04 the app has a spine: load the demo and see the line.
+Built in this order across 5 team members. After 04 the app has a spine: load the demo and see the line.
 
-| # | Ticket | Suggested builder | Needs | Status |
-|---|---|---|---|---|
-| 01 | Project skeleton | Samira | | to do |
-| 02 | Forecast calculation | Ghazi | | to do |
-| 03 | My money screen and demo | Samira | 01 | to do |
-| 04 | Forecast line | Samira | 02, 03 | to do |
-| 05 | Three decisions | Ghazi | 02, 04 | to do |
-| 06 | Safer plan | Ghazi | 05 | to do |
-| 07 | Compare and print | Samira | 06 | to do |
-| 08 | Empty, loading and error states | Samira | 03, 04, 05, 07 | to do |
-| 09 | Polish and freeze | Both | all | to do |
+## Team roles
 
-01 and 02 can be built at the same time because they share no files.
+| Member | Responsibility |
+|---|---|
+| Member 1 | Website interface |
+| Member 2 | Forecasting and risk detection |
+| Member 3 | Financial records and database |
+| Member 4 | Scenario simulator and alternative recommendation engine |
+| Member 5 | Integration, testing and pitch |
+
+## Ticket assignment
+
+| # | Ticket | Owner | Support / Review | Needs | Status |
+|---|---|---|---|---|---|
+| 01 | Project skeleton | Member 1 | Member 5 (hosting) | | to do |
+| 02 | Forecast calculation | Member 2 | Member 5 (Excel check) | | to do |
+| 03 | My money screen and demo | Member 3 | | 01 | to do |
+| 04 | Forecast line | Member 2 | Member 1 (RTL/UI review) | 02, 03 | to do |
+| 05 | Three decisions | Member 4 | Member 3 (saving state) | 02, 04 | to do |
+| 06 | Safer plan | Member 4 | | 05 | to do |
+| 07 | Compare and print | Member 1 | | 06 | to do |
+| 08 | Empty, loading and error states | Member 1 + Member 3 | Member 5 (QA) | 03, 04, 05, 07 | to do |
+| 09 | Polish and freeze | Member 5 | All members | all | to do |
+
+## Parallel waves
+
+- **Wave 1 (start immediately):** Member 1 builds 01 (skeleton), Member 2 builds 02 (forecast calculation), Member 3 builds 03's `storage/` layer and demo data, Member 4 prepares 05/06 calculation specs and tests, and Member 5 sets up hosting, locks the shared JS data contract, and runs the Excel check for 02.
+- **Wave 2 (spine):** Member 3 wires 03 (My money UI), Member 2 builds 04 (Forecast line), and Member 1 starts 07's Compare layout and print CSS with mock data.
+- **Wave 3 (core value):** Member 4 builds 05 (Three decisions) and 06 (Safer plan), and Member 1 wires live data into 07.
+- **Wave 4 (harden and freeze):** Member 1 (UI states) and Member 3 (validation and storage recovery) complete 08, then Member 5 leads 09 (polish, cross-device Arabic/English QA, recordings, tag and freeze).
 
 ## When
 
@@ -43,6 +60,6 @@ Write it as ticket 10, 11 and so on before touching code, with the same three pa
 
 Overwrite this at the end of every ticket.
 
-- Done: planning files
-- Next: 01 and 02
-- Watch out: five decisions in decisions.md still need a yes from both builders
+- Done: planning files, 5-member ticket split
+- Next: Wave 1 (01, 02, 03 storage/demo, 05/06 calc prep, hosting & data contract)
+- Watch out: five decisions in decisions.md still need a yes from the team
