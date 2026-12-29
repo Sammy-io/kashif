@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { createAmmanBakery, isUntouchedDemo } from '../../demo/amman-bakery.js';
-import { useLanguage, useWords } from '../../language/language-context.jsx';
+import { isUntouchedDemo } from '../../demo/amman-bakery.js';
+import { useWords } from '../../language/language-context.jsx';
 import { hasNumbers } from '../../storage/empty-business.js';
 import { ChecksList } from './checks-list.jsx';
 import { LoadDemo } from './load-demo.jsx';
@@ -9,9 +9,9 @@ import { StartingFields } from './starting-fields.jsx';
 import { UsualMonth } from './usual-month.jsx';
 import './my-money.css';
 
-export function MyMoney({ business, storageStatus, onBusinessChange, onStartAgain }) {
+export function MyMoney({ business, onBusinessChange, onLoadDemo }) {
   const words = useWords(myMoneyWords);
-  const { language } = useLanguage();
+
   const formRef = useRef(null);
   // Counting demo loads gives the form a new key, which clears anything half typed.
   const [demoLoads, setDemoLoads] = useState(0);
@@ -22,7 +22,7 @@ export function MyMoney({ business, storageStatus, onBusinessChange, onStartAgai
   const change = (changes) => onBusinessChange({ ...business, ...changes });
 
   const loadDemo = () => {
-    onBusinessChange(createAmmanBakery(language));
+    onLoadDemo();
     setDemoLoads(demoLoads + 1);
   };
 
@@ -36,28 +36,8 @@ export function MyMoney({ business, storageStatus, onBusinessChange, onStartAgai
     window.location.hash = '#/try-decision';
   };
 
-  if (storageStatus === 'unreadable') {
-    return (
-      <div className="my-money">
-        <h1>{words.heading}</h1>
-        <p role="alert">{words.cannotRead}</p>
-        <div className="button-row">
-          <button type="button" className="button" onClick={onStartAgain}>
-            {words.startAgain}
-          </button>
-          <LoadDemo mustAsk={false} standsOut onLoad={loadDemo} />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="my-money">
-      {storageStatus === 'blocked' && (
-        <p className="save-warning" role="alert">
-          {words.cannotSave}
-        </p>
-      )}
       <h1>{words.heading}</h1>
       <LoadDemo
         mustAsk={isFilled && !isUntouchedDemo(business)}
@@ -91,3 +71,4 @@ export function MyMoney({ business, storageStatus, onBusinessChange, onStartAgai
     </div>
   );
 }
+

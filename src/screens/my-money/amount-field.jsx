@@ -13,10 +13,11 @@ export function AmountField({ value, onChange, allowZero = false, showError = fa
   // null means "not being edited": show the saved amount in whole dinars.
   const [typed, setTyped] = useState(null);
   const [leftWithError, setLeftWithError] = useState(false);
+  const [edited, setEdited] = useState(false);
 
   const savedText = value === null ? '' : toEditableDinars(value);
   const { error } = checkAmount(typed ?? savedText, allowZero);
-  const visibleError = error && (leftWithError || showError) ? words[error] : undefined;
+  const visibleError = error && (edited || leftWithError || showError) ? words[error] : undefined;
 
   const enter = (event) => {
     const input = event.currentTarget;
@@ -28,6 +29,7 @@ export function AmountField({ value, onChange, allowZero = false, showError = fa
 
   const change = (text) => {
     setTyped(text);
+    setEdited(true);
     const { fils } = checkAmount(text, allowZero);
     if (fils !== undefined) onChange(fils);
   };
@@ -58,3 +60,4 @@ export function AmountField({ value, onChange, allowZero = false, showError = fa
     </Field>
   );
 }
+

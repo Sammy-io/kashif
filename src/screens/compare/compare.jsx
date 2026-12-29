@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLanguage, useWords } from '../../language/language-context.jsx';
 import { sharedWords } from '../../words/shared-words.js';
 import { comparePurchase } from '../../calculation/comparison.js';
-import { loadDecisionDraft } from '../../storage/decision-storage.js';
+import { tryDecisionWords } from '../try-decision/try-decision-words.js';
 import { validateDecisions } from '../try-decision/decision-draft.js';
 import { canForecast, toForecastInput } from '../try-decision/forecast-input.js';
 import { ForecastChart } from '../try-decision/forecast-chart.jsx';
@@ -13,17 +13,20 @@ import { balanceLabel, paymentLabel, planTitle, planPayment } from './compare-fo
 import './compare.css';
 import '../try-decision/try-decision.css';
 
-export function Compare({ business, comparisonDraft, comparisonKind }) {
+export function Compare({ business, decisionState, comparisonKind }) {
   const { language } = useLanguage();
   const words = useWords(compareWords);
   const shared = useWords(sharedWords);
+  const decisionWords = useWords(tryDecisionWords);
   const [printFailed, setPrintFailed] = useState(false);
 
   if (!canForecast(business)) return <CompareNotice words={words} message={words.empty} />;
 
+  if (decisionState.status === 'unreadable') return <CompareNotice words={words} message={decisionWords.decisionStorageUnreadable} error />;
+
   let report, validation, input;
   try {
-    const draft = comparisonDraft ?? loadDecisionDraft(business, language).draft;
+    const draft = decisionState.draft;
     validation = validateDecisions(business, draft);
     if (!validation.decisions.some(d => d.kind === 'buy' && d.enabled)) {
       return <CompareNotice words={words} message={draft.buy.enabled ? words.invalid : words.empty} />;
@@ -33,7 +36,7 @@ export function Compare({ business, comparisonDraft, comparisonKind }) {
     report = comparePurchase(input, validation.decisions, comparisonKind);
   } catch (error) {
     console.error(error);
-    return <CompareNotice words={words} message={words.failed} />;
+    return <CompareNotice words={words} message={words.failed} error />;
   }
   const { original, alternative, status } = report;
   const date = new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { dateStyle: 'medium' }).format(new Date());
@@ -122,10 +125,12 @@ function ReportBasis({ input, decisions, words, language }) {
   </section>;
 }
 
-function CompareNotice({ words, message }) {
-  return <section><h1>{words.heading}</h1><p>{message}</p>
+function CompareNotice({ words, message, error = false }) {
+  return <section><h1>{words.heading}</h1><p role={error ? 'alert' : undefined}>{message}</p>
     <a href="#/try-decision" className="notice-action is-main">{words.back}</a>
   </section>;
 }
+
+
 
 
