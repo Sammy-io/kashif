@@ -1,0 +1,33 @@
+/* The values from kashif/docs/design.md. Screens use these names and never a raw colour or size. */
+:root {
+  --color-page: #faf9f6;
+  --color-text: #1c1917;
+  --color-text-quiet: #57534e;
+  --color-line: #e7e5e4;
+
+  /* Only for safe and not safe, and always next to words. */
+  --color-safe: #15803d;
+  --color-below-limit: #b91c1c;
+
+  /* Each stack ends with the other font so a word in the other language never falls back to a system font. */
+  --font-arabic: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+  --font-english: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+
+  --text-heading: 24px;
+  --text-body: 16px;
+  --text-label: 14px;
+  --weight-regular: 400;
+  --weight-strong: 600;
+
+  --corner: 4px;
+  --tap-size: 44px;
+  --page-width: 1120px;
+  --page-gutter: 16px;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --text-heading: 28px;
+    --page-gutter: 32px;
+  }
+}
