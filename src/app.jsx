@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
-import { useWords } from './language/language-context.jsx';
+import { useLanguage, useWords } from './language/language-context.jsx';
 import { Compare } from './screens/compare/compare.jsx';
 import { MyMoney } from './screens/my-money/my-money.jsx';
 import { TryDecision } from './screens/try-decision/try-decision.jsx';
+import { ScreenLoading, StorageRecovery, StorageWarning } from './screens/screen-states.jsx';
 import { clearBusiness, loadBusiness, saveBusiness } from './storage/business-storage.js';
+import { clearDecisionDraft, loadDecisionDraft, saveDecisionDraft } from './storage/decision-storage.js';
 import { createEmptyBusiness } from './storage/empty-business.js';
+import { createAmmanBakery } from './demo/amman-bakery.js';
+import { adaptDecisionDefaults, createDecisionDraft } from './screens/try-decision/decision-draft.js';
 import { TopBar } from './top-bar/top-bar.jsx';
 import { sharedWords } from './words/shared-words.js';
 
-const screens = {
-  'my-money': MyMoney,
-  'try-decision': TryDecision,
-  compare: Compare,
-};
+const screens = { 'my-money': MyMoney, 'try-decision': TryDecision, compare: Compare };
 
-// An empty or mistyped address opens the first screen instead of a blank page.
 function readScreenId(hash) {
   const id = hash.replace('#/', '').split('?')[0];
   return Object.hasOwn(screens, id) ? id : 'my-money';
@@ -22,60 +21,77 @@ function readScreenId(hash) {
 
 export function App() {
   const words = useWords(sharedWords);
+  const { language } = useLanguage();
   const [route, setRoute] = useState(() => window.location.hash);
   const screenId = readScreenId(route);
-  const [comparisonDraft, setComparisonDraft] = useState(null);
+  const [saved, setSaved] = useState(null);
+  const [decisionState, setDecisionState] = useState(null);
 
-  // Kept here, above the screens, because all three screens need the same numbers.
-  const [saved, setSaved] = useState(loadBusiness);
+  // Load once when the app opens, with a real loading frame and no artificial delay.
+  useEffect(() => {
+    const loaded = loadBusiness();
+    setSaved(loaded);
+    setDecisionState(loadDecisionDraft(loaded.business, language));
+  }, []);
 
-  const changeBusiness = (business) => {
+  const changeBusiness = business => {
     setSaved({ business, status: saveBusiness(business) ? 'ready' : 'blocked' });
+    if (decisionState.status !== 'unreadable') {
+      const draft = adaptDecisionDefaults(decisionState.draft, saved.business, business);
+      if (draft !== decisionState.draft) changeDecision(draft);
+    }
+  };
+
+  const changeDecision = draft => {
+    setDecisionState({ draft, status: saveDecisionDraft(draft) ? 'ready' : 'blocked' });
+  };
+
+  // Replacing the business is explicit. Old hypothetical purchases and checks belong to the old records.
+  const loadDemo = () => {
+    const business = createAmmanBakery(language);
+    setSaved({ business, status: saveBusiness(business) ? 'ready' : 'blocked' });
+    changeDecision(createDecisionDraft(business, language));
+    if (screenId === 'compare') window.location.hash = '#/try-decision';
   };
 
   const startAgain = () => {
-    setSaved({ business: createEmptyBusiness(), status: clearBusiness() ? 'ready' : 'blocked' });
+    const business = createEmptyBusiness();
+    const businessCleared = clearBusiness();
+    const decisionsCleared = clearDecisionDraft();
+    setSaved({ business, status: businessCleared ? 'ready' : 'blocked' });
+    setDecisionState({ draft: createDecisionDraft(business, language), status: decisionsCleared ? 'ready' : 'blocked' });
+    window.location.hash = '#/my-money';
   };
 
-  // The address decides the screen, so the phone's back button and a refresh both work.
   useEffect(() => {
-    const showScreen = () => {
-      const next = readScreenId(window.location.hash);
-      if (next !== 'compare') setComparisonDraft(null);
-      setRoute(window.location.hash);
-    };
+    const showScreen = () => setRoute(window.location.hash);
     window.addEventListener('hashchange', showScreen);
     return () => window.removeEventListener('hashchange', showScreen);
   }, []);
 
-  useEffect(() => {
-    document.title = words.appName;
-  }, [words.appName]);
+  useEffect(() => { document.title = words.appName; }, [words.appName]);
 
   const Screen = screens[screenId];
   const comparisonKind = new URLSearchParams(route.split('?')[1] ?? '').get('plan');
-
-  function openComparison(draft, kind) {
-    setComparisonDraft(draft);
+  const openComparison = (_draft, kind) => {
     window.location.hash = '#/compare?plan=' + encodeURIComponent(kind);
-  }
+  };
 
-  return (
-    <>
-      <TopBar currentScreenId={screenId} />
-      <main className="page">
-        <Screen
-          business={saved.business}
-          storageStatus={saved.status}
-          onBusinessChange={changeBusiness}
-          onStartAgain={startAgain}
-          onCompare={openComparison}
-          comparisonDraft={comparisonDraft}
-          comparisonKind={comparisonKind}
-        />
-      </main>
-    </>
-  );
+  return <>
+    <TopBar currentScreenId={screenId} />
+    <main className="page">
+      {!saved || !decisionState ? <ScreenLoading screenId={screenId} /> :
+        saved.status === 'unreadable' ? <StorageRecovery screenId={screenId} onStartAgain={startAgain} onLoadDemo={loadDemo} /> :
+          <>
+            <StorageWarning businessStatus={saved.status} decisionStatus={decisionState.status} />
+            <Screen business={saved.business} storageStatus={saved.status}
+              onBusinessChange={changeBusiness} onLoadDemo={loadDemo} onStartAgain={startAgain}
+              decisionState={decisionState} onDecisionChange={changeDecision}
+              onCompare={openComparison} comparisonKind={comparisonKind} />
+          </>}
+    </main>
+  </>;
 }
+
 
 

@@ -28,6 +28,10 @@ export function isDecisionDraft(value) {
 }
 
 function positiveAmount(input, errors, key) {
+  if (/^\s*[-\u2212]/.test(input)) {
+    errors[key] = 'positiveAmount';
+    return null;
+  }
   const result = parseDinars(input);
   if (result.problem || result.fils === 0) {
     errors[key] = result.problem ?? 'positiveAmount';
@@ -81,4 +85,24 @@ export function validateDecisions(business, draft) {
   }
 
   return { decisions, errors, rate, monthlyCost };
+}
+
+
+// Only untouched defaults follow the business. An enabled or edited decision keeps its inputs
+// and receives a validation message if its month or check no longer exists.
+export function adaptDecisionDefaults(draft, previous, business) {
+  let next = draft;
+  const update = (kind, value) => { next = { ...next, [kind]: { ...next[kind], ...value } }; };
+  if (previous.firstMonth !== business.firstMonth) {
+    if (!draft.buy.enabled && draft.buy.month === previous.firstMonth) update('buy', { month: business.firstMonth });
+    if (!draft.hire.enabled && draft.hire.firstSalaryMonth === previous.firstMonth) update('hire', { firstSalaryMonth: business.firstMonth });
+  }
+  if (!draft.bounce.enabled) {
+    const checks = incomingChecks(business);
+    if (!checks.some(check => check.id === draft.bounce.checkId)) {
+      const checkId = checks[0]?.id ?? '';
+      if (checkId !== draft.bounce.checkId) update('bounce', { checkId });
+    }
+  }
+  return next;
 }
