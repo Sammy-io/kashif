@@ -6,6 +6,7 @@ import { TryDecision } from './screens/try-decision/try-decision.jsx';
 import { ScreenLoading, StorageRecovery, StorageWarning } from './screens/screen-states.jsx';
 import { clearBusiness, loadBusiness, saveBusiness } from './storage/business-storage.js';
 import { clearDecisionDraft, loadDecisionDraft, saveDecisionDraft } from './storage/decision-storage.js';
+import { clearHistory } from './storage/history-storage.js';
 import { createEmptyBusiness } from './storage/empty-business.js';
 import { createAmmanBakery } from './demo/amman-bakery.js';
 import { adaptDecisionDefaults, createDecisionDraft } from './screens/try-decision/decision-draft.js';
@@ -49,6 +50,7 @@ export function App() {
   // Replacing the business is explicit. Old hypothetical purchases and checks belong to the old records.
   const loadDemo = () => {
     const business = createAmmanBakery(language);
+    clearHistory(); // Another shop's past sales must not shape this one.
     setSaved({ business, status: saveBusiness(business) ? 'ready' : 'blocked' });
     changeDecision(createDecisionDraft(business, language));
     if (screenId === 'compare') window.location.hash = '#/try-decision';
@@ -58,6 +60,7 @@ export function App() {
     const business = createEmptyBusiness();
     const businessCleared = clearBusiness();
     const decisionsCleared = clearDecisionDraft();
+    clearHistory();
     setSaved({ business, status: businessCleared ? 'ready' : 'blocked' });
     setDecisionState({ draft: createDecisionDraft(business, language), status: decisionsCleared ? 'ready' : 'blocked' });
     window.location.hash = '#/my-money';
