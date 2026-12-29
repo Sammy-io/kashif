@@ -32,6 +32,8 @@ export function canForecast(business) {
   return business.cashAtStart !== null && business.safetyLimit !== null;
 }
 
-export function forecastBusiness(business) {
-  return calculateForecast(toForecastInput(business), []);
+export function forecastBusiness(business, decisions = [], employerRate) {
+  const input = toForecastInput(business);
+  if (employerRate !== undefined) input.employerSocialSecurityRate = employerRate;
+  return calculateForecast(input, decisions);
 }
