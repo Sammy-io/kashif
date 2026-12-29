@@ -1,0 +1,5 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": { "strict": true, "noUnusedLocals": true, "paths": { "@kashif/core": ["../../packages/core/src/index.ts"] } },
+  "include": ["src", "App.tsx", "index.ts"]
+}
