@@ -49,6 +49,14 @@
   stroke: var(--color-below-limit);
 }
 
+.chart-baseline {
+  fill: none;
+  stroke: var(--color-text-quiet);
+  stroke-opacity: 0.38;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
 .chart-dot {
   fill: var(--color-text);
   stroke: var(--color-page);

@@ -112,10 +112,11 @@ function placeMonths(dailyBalances, xOfDay, width) {
   }));
 }
 
-export function layOutChart({ dailyBalances, lowestDay, safetyLimit, width, isRightToLeft }) {
+export function layOutChart({ dailyBalances, baselineBalances, lowestDay, safetyLimit, width, isRightToLeft }) {
   const balances = dailyBalances.map((day) => day.balance);
   const xOfDay = createTimeScale(balances.length, width, isRightToLeft);
-  const yOfMoney = createMoneyScale(balances, safetyLimit);
+  const baseline = baselineBalances?.map((day) => day.balance) ?? [];
+  const yOfMoney = createMoneyScale([...balances, ...baseline], safetyLimit);
   const lowestIndex = dailyBalances.findIndex((day) => day.date === lowestDay.date);
   const limitY = yOfMoney(safetyLimit);
   const zeroY = yOfMoney(0);
@@ -138,6 +139,7 @@ export function layOutChart({ dailyBalances, lowestDay, safetyLimit, width, isRi
       .join('');
 
   return {
+    baselinePath: baseline.length ? toPath(baseline.map((fils, day) => ({ day, fils }))) : null,
     lineParts: splitAtLimit(balances, safetyLimit).map(({ isBelow, points }) => ({
       isBelow,
       path: toPath(points),
