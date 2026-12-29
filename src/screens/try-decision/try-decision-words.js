@@ -74,4 +74,13 @@ export const tryDecisionWords = {
   decisionStorageUnreadable: { en: 'We could not read your saved decisions. Enter them again.', ar: 'ما قدرنا نقرأ قراراتك المحفوظة. اكتبها من جديد.' },
   baselineLine: { en: 'Without decisions', ar: 'بدون قرارات' },
   decisionLine: { en: 'With decisions', ar: 'مع القرارات' },
+  workerSalary: {"en":"New worker's salary","ar":"راتب الموظف الجديد"},
+  waitUntil: {"en":"Wait until {month}, the first safe month","ar":"استنى لشهر {month}، أول شهر آمن للشراء"},
+  waitUntilInParts: {"en":"Wait until {month}, the first safe month to pay in 3 parts","ar":"استنى لشهر {month}، أول شهر آمن للدفع على 3 دفعات"},
+  whyNot: {"en":"Why not {month}? On {date}, your cash first falls below the safety limit to {money}. Your largest outgoing payment that day is {payment} ({amount}).","ar":"ليش مش {month}؟ في {date} بتنزل فلوسك لأول مرة تحت حد الأمان وبتوصل إلى {money}. أكبر دفعة طالعة بهاليوم هي {payment} ({amount})."},
+  whyNotNoPayment: {"en":"Why not {month}? On {date}, your cash first falls below the safety limit to {money}.","ar":"ليش مش {month}؟ في {date} بتنزل فلوسك لأول مرة تحت حد الأمان وبتوصل إلى {money}."},
+  whyWait: {"en":"Why {month}? You would start the month with {cash}, before paying for the equipment, and no projected day in the six months falls below your limit.","ar":"ليش {month}؟ بتبدأ الشهر ومعك {cash} قبل ما تدفع للمعدات، ولا يوم من الست شهور المتوقعة بتنزل فيه فلوسك تحت الحد."},
+  whyWaitNoCash: {"en":"No projected day in the six months falls below your safety limit.","ar":"ولا يوم من الست شهور المتوقعة بتنزل فيه فلوسك تحت حد الأمان."},
+  unsafeWithoutPurchase: {"en":"Even without this purchase, your cash first falls below the safety limit on {date}, with {money}.","ar":"حتى بدون هالشراء، بتنزل فلوسك لأول مرة تحت حد الأمان في {date} وبتوصل إلى {money}."},
 };
+

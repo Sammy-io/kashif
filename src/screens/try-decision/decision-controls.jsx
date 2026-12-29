@@ -59,7 +59,6 @@ export function DecisionControls({ business, draft, validation, onChange, storag
   return (
     <aside className="decision-controls" aria-labelledby="decisions-heading">
       <h2 id="decisions-heading">{words.decisions}</h2>
-      {storageStatus === 'blocked' && <p role="status" className="decision-notice">{words.decisionStorageBlocked}</p>}
       {storageStatus === 'unreadable' && <p role="status" className="decision-notice">{words.decisionStorageUnreadable}</p>}
 
       <DecisionRow kind="buy" title={words.buy} enabled={draft.buy.enabled} onChange={change('buy', 'enabled')}>
@@ -109,3 +108,4 @@ export function DecisionControls({ business, draft, validation, onChange, storag
     </aside>
   );
 }
+

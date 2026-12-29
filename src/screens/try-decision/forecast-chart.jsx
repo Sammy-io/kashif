@@ -35,7 +35,7 @@ export function ForecastChart({ result, baseline, safetyLimit }) {
   return (
     <div className="forecast-chart" ref={ref} style={{ blockSize: chartSpace.height }}>
       {width > 0 && (
-        <svg width={width} height={chartSpace.height} role="img" aria-label={words.chartName}>
+        <svg viewBox={`0 0 ${width} ${chartSpace.height}`} width={width} height={chartSpace.height} role="img" aria-label={words.chartName}>
           <ChartDrawing
             layout={layOutChart({
               dailyBalances: result.dailyBalances,
@@ -120,3 +120,4 @@ function ChartDrawing({ layout, width, language, limitLabel, lowestLabel }) {
     </>
   );
 }
+

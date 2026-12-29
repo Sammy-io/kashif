@@ -1,9 +1,7 @@
-import { useState } from 'react';
-import { createAmmanBakery } from '../../demo/amman-bakery.js';
-import { useLanguage, useWords } from '../../language/language-context.jsx';
+import { useWords } from '../../language/language-context.jsx';
 import { hasNumbers } from '../../storage/empty-business.js';
-import { loadDecisionDraft, saveDecisionDraft } from '../../storage/decision-storage.js';
 import { DecisionControls } from './decision-controls.jsx';
+import { SaferPlanCard } from './safer-plan-card.jsx';
 import { validateDecisions } from './decision-draft.js';
 import { ForecastAnswer } from './forecast-answer.jsx';
 import { ForecastChart } from './forecast-chart.jsx';
@@ -23,8 +21,8 @@ function readForecast(business, decisions, rate) {
   }
 }
 
-export function TryDecision({ business, storageStatus, onBusinessChange }) {
-  const { language } = useLanguage();
+export function TryDecision({ business, onLoadDemo, onCompare, decisionState, onDecisionChange }) {
+
   const words = useWords(tryDecisionWords);
 
   if (!canForecast(business)) {
@@ -34,13 +32,13 @@ export function TryDecision({ business, storageStatus, onBusinessChange }) {
     }
     return (
       <Notice
-        message={storageStatus === 'unreadable' ? words.unreadable : words.noNumbers}
+        message={words.noNumbers}
         linkText={words.addMoney}
       >
         <button
           type="button"
           className="notice-action"
-          onClick={() => onBusinessChange(createAmmanBakery(language))}
+          onClick={onLoadDemo}
         >
           {words.loadDemo}
         </button>
@@ -48,22 +46,22 @@ export function TryDecision({ business, storageStatus, onBusinessChange }) {
     );
   }
 
-  return <DecisionForecast business={business} />;
+  return <DecisionForecast business={business} onCompare={onCompare} saved={decisionState} onDecisionChange={onDecisionChange} />;
 }
 
-function DecisionForecast({ business }) {
-  const { language } = useLanguage();
+function DecisionForecast({ business, onCompare, saved, onDecisionChange }) {
+
   const words = useWords(tryDecisionWords);
-  const [saved, setSaved] = useState(() => loadDecisionDraft(business, language));
+
   const validation = validateDecisions(business, saved.draft);
   const baseline = readForecast(business);
   const hasDecisions = validation.decisions.length > 0;
   const result = hasDecisions ? readForecast(business, validation.decisions, validation.rate) : baseline;
-  if (!baseline || !result) return <Notice message={words.failed} linkText={words.backToMoney} />;
+  if (!baseline || !result) return <Notice message={words.failed} linkText={words.backToMoney} error />;
 
   function changeDecision(kind, field, value) {
     const draft = { ...saved.draft, [kind]: { ...saved.draft[kind], [field]: value } };
-    setSaved({ draft, status: saveDecisionDraft(draft) ? 'ready' : 'blocked' });
+    onDecisionChange(draft);
   }
 
   return (
@@ -78,20 +76,22 @@ function DecisionForecast({ business }) {
           <ForecastChart result={result} baseline={hasDecisions ? baseline : undefined} safetyLimit={business.safetyLimit} />
           <MonthBoxes monthly={result.monthly} safetyLimit={business.safetyLimit} />
         </div>
-        <DecisionControls business={business} draft={saved.draft} validation={validation}
+        <div><DecisionControls business={business} draft={saved.draft} validation={validation}
           onChange={changeDecision} storageStatus={saved.status} />
+          <SaferPlanCard business={business} validation={validation} draft={saved.draft} onCompare={onCompare} result={result} />
+        </div>
       </div>
     </div>
   );
 }
 
-function Notice({ message, linkText, children }) {
+function Notice({ message, linkText, children, error = false }) {
   const words = useWords(tryDecisionWords);
 
   return (
     <>
       <h1>{words.heading}</h1>
-      <p>{message}</p>
+      <p role={error ? 'alert' : undefined}>{message}</p>
       <div className="notice-actions">
         <a className="notice-action is-main" href="#/my-money">
           {linkText}
@@ -101,3 +101,6 @@ function Notice({ message, linkText, children }) {
     </>
   );
 }
+
+
+

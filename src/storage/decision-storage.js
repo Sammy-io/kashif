@@ -29,3 +29,12 @@ export function saveDecisionDraft(draft) {
     return false;
   }
 }
+
+export function clearDecisionDraft() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
