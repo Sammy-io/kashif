@@ -22,3 +22,6 @@ Give it plan.md, rules.md, the one ticket being built, and the files that ticket
 ## If two files disagree
 
 The newest entry in decisions.md wins. Fix the other file straight away.
+
+## For front end design 
+Add design.md and ui-skill.md for anything that touches a screen.
