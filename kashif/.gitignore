@@ -1,6 +1,0 @@
-node_modules/
-dist/
-dist-single/
-.expo/
-expo-env.d.ts
-*.log
