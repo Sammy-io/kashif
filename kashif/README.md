@@ -23,6 +23,13 @@ npm run dev          # open the address it prints
 
 **Vercel:** import the repo, set *Root Directory* to `kashif/apps/web`, turn on *Include files outside the root directory*, framework preset *Vite*.
 
+**Replit:** import the repo, then in *Deployments* choose *Static* with these two settings. The team's other app at the top of the repository is not affected.
+
+- Build command: `cd kashif/apps/web && npm ci && npm run build`
+- Public directory: `kashif/apps/web/dist`
+
+To preview it inside the Replit workspace, run `cd kashif/apps/web && npm install && npm run dev` in the Shell.
+
 **Demo access:** press "Start free demo" on the home page, or "Open the demo" on the sign-in page. No account needed. To show the sign-in form working, use `demo@kashif.test` with password `Kashif2026`. "One-minute demo" in the side menu is a six-step guided story for judges.
 
 ## Run the mobile app on iPhone and Android
