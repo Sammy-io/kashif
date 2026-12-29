@@ -1,0 +1,143 @@
+.decision-layout, .decision-forecast {
+  display: grid;
+  gap: 24px;
+  min-inline-size: 0;
+  align-content: start;
+}
+
+.decision-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: var(--text-label);
+  color: var(--color-text-quiet);
+}
+
+.decision-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-line {
+  inline-size: 24px;
+  border-block-start: 2px solid var(--color-text);
+}
+
+.legend-baseline {
+  border-color: var(--color-text-quiet);
+  opacity: 0.38;
+}
+
+.decision-controls {
+  min-inline-size: 0;
+  align-self: start;
+}
+
+.decision-controls h2 {
+  margin: 0 0 12px;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.decision-row {
+  border-block-start: 1px solid var(--color-line);
+  padding-block: 8px;
+}
+
+.decision-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: var(--tap-size);
+  cursor: pointer;
+  font-weight: var(--weight-strong);
+}
+
+.decision-toggle input {
+  appearance: none;
+  inline-size: 44px;
+  block-size: 26px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--color-text-quiet);
+  border-radius: 4px;
+  background: var(--color-page);
+  cursor: pointer;
+  position: relative;
+}
+
+.decision-toggle input::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 4px;
+  inline-size: 16px;
+  block-size: 16px;
+  background: var(--color-text-quiet);
+  border-radius: 2px;
+}
+
+.decision-toggle input:checked {
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.decision-toggle input:checked::after {
+  inset-inline-start: auto;
+  inset-inline-end: 4px;
+  background: var(--color-page);
+}
+
+.decision-fields {
+  display: grid;
+  gap: 12px;
+  padding-block: 8px 12px;
+}
+
+.decision-field {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.decision-field label {
+  font-size: var(--text-label);
+}
+
+.decision-field input, .decision-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--tap-size);
+  border: 1px solid var(--color-line);
+  border-radius: var(--corner);
+  padding-inline: 8px;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.decision-field [aria-invalid='true'] {
+  border-color: var(--color-below-limit);
+}
+
+.decision-error {
+  margin: 0;
+  font-size: var(--text-label);
+  color: var(--color-below-limit);
+}
+
+.decision-cost, .decision-notice {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--color-text-quiet);
+}
+
+@media (min-width: 900px) {
+  .decision-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: 32px;
+  }
+}
+
