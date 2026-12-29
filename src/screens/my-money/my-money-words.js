@@ -1,3 +1,41 @@
 export const myMoneyWords = {
-  heading: { en: 'My money', ar: 'فلوسي' },
+  heading: { en: "My money", ar: "فلوسي" },
+  loadDemo: {
+    en: "Load Amman bakery demo",
+    ar: "تحميل بيانات مخبز عمّان التجريبية",
+  },
+  confirmReplace: {
+    en: "You have your own numbers saved. Replace them with the Amman bakery demo?",
+    ar: "لديك أرقام محفوظة خاصة بك. هل تريد استبدالها ببيانات مخبز عمّان التجريبية؟",
+  },
+  seeSixMonths: { en: "See my next 6 months", ar: "شاهد الأشهر الستة القادمة" },
+  cashAtStart: {
+    en: "Cash at the start (JOD)",
+    ar: "النقد في البداية (دينار)",
+  },
+  safetyLimit: { en: "Safety limit (JOD)", ar: "حد الأمان (دينار)" },
+  dailySales: {
+    en: "Daily counter sales (JOD)",
+    ar: "مبيعات الكاونتر اليومية (دينار)",
+  },
+  expensesTitle: {
+    en: "Usual monthly expenses",
+    ar: "المصاريف الشهرية الثابتة",
+  },
+  incomingTitle: { en: "Incoming checks", ar: "الشيكات الواردة" },
+  outgoingTitle: { en: "Outgoing checks", ar: "الشيكات الصادرة" },
+  addExpense: { en: "Add expense", ar: "إضافة مصروف" },
+  addIncoming: { en: "Add incoming check", ar: "إضافة شيك وارد" },
+  addOutgoing: { en: "Add outgoing check", ar: "إضافة شيك صادر" },
+  nameLabel: { en: "Name", ar: "الاسم" },
+  amountLabel: { en: "Amount (JOD)", ar: "المبلغ (دينار)" },
+  dayLabel: { en: "Day of month", ar: "يوم الشهر" },
+  dateLabel: { en: "Due date", ar: "تاريخ الاستحقاق" },
+  save: { en: "Save", ar: "حفظ" },
+  edit: { en: "Edit", ar: "تعديل" },
+  remove: { en: "Remove", ar: "حذف" },
+  cancel: { en: "Cancel", ar: "إلغاء" },
+  jod: { en: "JOD", ar: "دينار" },
+  dayPrefix: { en: "Day", ar: "يوم" },
+  noItems: { en: "No items yet.", ar: "لا توجد عناصر بعد." },
 };
