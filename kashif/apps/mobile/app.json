@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Kashif",
+    "slug": "kashif",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "kashif",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.githappens.kashif"
+    },
+    "android": {
+      "package": "com.githappens.kashif",
+      "adaptiveIcon": {
+        "backgroundColor": "#00302A",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "extra": {
+      "supportsRTL": true
+    },
+    "plugins": [
+      "expo-font",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 240,
+          "backgroundColor": "#00302A"
+        }
+      ]
+    ]
+  }
+}
