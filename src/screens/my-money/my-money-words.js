@@ -1,6 +1,6 @@
 // Words used only on the My money screen. {date} and {name} are filled in by the screen.
 export const myMoneyWords = {
-  heading: { en: 'My money', ar: 'فلوسي' },
+  heading: { en: 'My finances', ar: 'أموالي' },
 
   loadDemo: { en: 'Load Amman bakery demo', ar: 'حمّل مثال مخبز عمّان' },
   replaceQuestion: {

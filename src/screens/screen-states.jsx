@@ -10,7 +10,7 @@ export function ScreenLoading({ screenId }) {
   const money = useWords(myMoneyWords);
   const decision = useWords(tryDecisionWords);
   const compare = useWords(compareWords);
-  const heading = screenId === 'compare' ? compare.heading : screenId === 'try-decision' ? decision.heading : money.heading;
+  const heading = { compare: compare.heading, 'try-decision': decision.heading, today: shared.today, settings: shared.settings }[screenId] ?? money.heading;
   return <section className="screen-loading" aria-busy="true" aria-label={shared.loading}>
     <h1>{heading}</h1>
     <p role="status" className="loading-label">{shared.loading}</p>
@@ -37,10 +37,11 @@ export function ScreenLoading({ screenId }) {
 }
 
 export function StorageRecovery({ screenId, onStartAgain, onLoadDemo }) {
+  const shared = useWords(sharedWords);
   const money = useWords(myMoneyWords);
   const decision = useWords(tryDecisionWords);
   const compare = useWords(compareWords);
-  const heading = screenId === 'compare' ? compare.heading : screenId === 'try-decision' ? decision.heading : money.heading;
+  const heading = { compare: compare.heading, 'try-decision': decision.heading, today: shared.today, settings: shared.settings }[screenId] ?? money.heading;
   return <section className="storage-recovery">
     <h1>{heading}</h1>
     <p role="alert">{money.cannotRead}</p>

@@ -10,14 +10,17 @@ import { clearHistory } from './storage/history-storage.js';
 import { createEmptyBusiness } from './storage/empty-business.js';
 import { createAmmanBakery } from './demo/amman-bakery.js';
 import { adaptDecisionDefaults, createDecisionDraft } from './screens/try-decision/decision-draft.js';
-import { TopBar } from './top-bar/top-bar.jsx';
+import { SideNav, TopBar } from './shell/app-shell.jsx';
+import { Today } from './screens/today/today.jsx';
+import { Settings } from './screens/settings/settings.jsx';
+import { isUntouchedDemo } from './demo/amman-bakery.js';
 import { sharedWords } from './words/shared-words.js';
 
-const screens = { 'my-money': MyMoney, 'try-decision': TryDecision, compare: Compare };
+const screens = { today: Today, settings: Settings, 'my-money': MyMoney, 'try-decision': TryDecision, compare: Compare };
 
 function readScreenId(hash) {
   const id = hash.replace('#/', '').split('?')[0];
-  return Object.hasOwn(screens, id) ? id : 'my-money';
+  return Object.hasOwn(screens, id) ? id : 'today';
 }
 
 export function App() {
@@ -81,7 +84,8 @@ export function App() {
   };
 
   return <>
-    <TopBar currentScreenId={screenId} />
+    <SideNav currentScreenId={screenId} />
+    <TopBar currentScreenId={screenId} isExample={saved?.status !== 'unreadable' && Boolean(saved) && isUntouchedDemo(saved.business)} />
     <main className="page">
       {!saved || !decisionState ? <ScreenLoading screenId={screenId} /> :
         saved.status === 'unreadable' ? <StorageRecovery screenId={screenId} onStartAgain={startAgain} onLoadDemo={loadDemo} /> :

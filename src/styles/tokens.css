@@ -1,33 +1,133 @@
-/* The values from kashif/docs/design.md. Screens use these names and never a raw colour or size. */
+/* Figma "06 · Design tokens". Screens use these names and never a raw colour. */
 :root {
-  --color-page: #faf9f6;
-  --color-text: #1c1917;
-  --color-text-quiet: #57534e;
-  --color-line: #e7e5e4;
+  color-scheme: light;
+  --text-primary: #0a0a0b;
+  --text-secondary: #57575e;
+  --text-tertiary: #6a6a72;
+  --surface-default: #ffffff;
+  --surface-subtle: #f6f6f7;
+  --surface-elevated: #ffffff;
+  --surface-inverse: #0a0a0b;
+  --border-default: #ebebed;
+  --border-strong: #c4c4ca;
+  --action-primary: #0a0a0b;
+  --text-on-action: #ffffff;
+  --text-on-inverse: #ffffff;
+  --status-risk: #c53a22;
+  --status-risk-surface: #fdf0ed;
+  --status-safe: #137548;
+  --status-safe-surface: #eaf5ef;
+  --status-caution: #8a5a08;
+  --status-caution-surface: #fbf3e3;
+  --chart-grid: #ebebed;
 
-  /* Only for safe and not safe, and always next to words. */
-  --color-safe: #15803d;
-  --color-below-limit: #b91c1c;
+  /* Older names the screen styles already use. */
+  --color-page: var(--surface-default);
+  --color-text: var(--text-primary);
+  --color-text-quiet: var(--text-secondary);
+  --color-line: var(--border-default);
+  --color-safe: var(--status-safe);
+  --color-below-limit: var(--status-risk);
 
   /* Each stack ends with the other font so a word in the other language never falls back to a system font. */
-  --font-arabic: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
-  --font-english: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+  --font-arabic: 'Cairo', 'Geist Sans', sans-serif;
+  --font-english: 'Geist Sans', 'Cairo', sans-serif;
 
-  --text-heading: 24px;
-  --text-body: 16px;
-  --text-label: 14px;
+  --text-heading: 32px;
+  --text-body: 14px;
+  --text-label: 13px;
   --weight-regular: 400;
+  --weight-medium: 500;
   --weight-strong: 600;
 
-  --corner: 4px;
+  --corner: 6px;
+  --corner-card: 8px;
   --tap-size: 44px;
-  --page-width: 1120px;
+  --page-width: 1232px;
   --page-gutter: 16px;
+  --rail-width: 80px;
+  --duration-instant: 120ms;
+  --duration-component: 200ms;
 }
 
-@media (min-width: 720px) {
+/* The owner's own choice wins. "system" sets no data-theme and follows the device. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --text-primary: #f5f5f5;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #8f8f98;
+  --surface-default: #0c0c0d;
+  --surface-subtle: #141416;
+  --surface-elevated: #1c1c1f;
+  --surface-inverse: #1c1c1f;
+  --border-default: #2c2c30;
+  --border-strong: #4a4a52;
+  --action-primary: #f5f5f5;
+  --text-on-action: #0c0c0d;
+  --text-on-inverse: #f5f5f5;
+  --status-risk: #f87171;
+  --status-risk-surface: #2a1618;
+  --status-safe: #4ade80;
+  --status-safe-surface: #11241a;
+  --status-caution: #fbbf24;
+  --status-caution-surface: #2a210d;
+  --chart-grid: #232327;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+  color-scheme: dark;
+  --text-primary: #f5f5f5;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #8f8f98;
+  --surface-default: #0c0c0d;
+  --surface-subtle: #141416;
+  --surface-elevated: #1c1c1f;
+  --surface-inverse: #1c1c1f;
+  --border-default: #2c2c30;
+  --border-strong: #4a4a52;
+  --action-primary: #f5f5f5;
+  --text-on-action: #0c0c0d;
+  --text-on-inverse: #f5f5f5;
+  --status-risk: #f87171;
+  --status-risk-surface: #2a1618;
+  --status-safe: #4ade80;
+  --status-safe-surface: #11241a;
+  --status-caution: #fbbf24;
+  --status-caution-surface: #2a210d;
+  --chart-grid: #232327;
+  }
+}
+
+@media (min-width: 768px) {
   :root {
-    --text-heading: 28px;
-    --page-gutter: 32px;
+    --page-gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: 40px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --page-gutter: 64px;
+  }
+}
+
+/* A printed report is always black on white. */
+@media print {
+  :root, :root[data-theme='dark'] {
+    color-scheme: light;
+    --text-primary: #0a0a0b;
+    --text-secondary: #57575e;
+    --surface-default: #ffffff;
+    --surface-subtle: #f6f6f7;
+    --border-default: #ebebed;
+    --status-risk: #c53a22;
+    --status-safe: #137548;
+    --chart-grid: #ebebed;
   }
 }

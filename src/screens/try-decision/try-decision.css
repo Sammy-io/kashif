@@ -27,15 +27,14 @@
 }
 
 .chart-rule {
-  stroke: var(--color-line);
+  stroke: var(--chart-grid);
   stroke-width: 1;
 }
 
 .chart-limit {
   stroke: var(--color-below-limit);
-  stroke-width: 2;
-  stroke-dasharray: 0 6;
-  stroke-linecap: round;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
 }
 
 .chart-line {
@@ -107,11 +106,12 @@
   align-content: start;
   padding: 8px;
   border: 1px solid var(--color-line);
-  border-radius: var(--corner);
+  border-radius: var(--corner-card);
 }
 
 .month-box.is-below {
   border-color: var(--color-below-limit);
+  background: var(--status-risk-surface);
 }
 
 .month-box-name,

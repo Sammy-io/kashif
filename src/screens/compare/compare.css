@@ -1,13 +1,13 @@
 .safer-plan-card, .compare-basis {
   border: 1px solid var(--color-line);
-  border-radius: var(--corner);
+  border-radius: var(--corner-card);
   padding: 16px;
 }
 .safer-plan-card { margin-block-start: 20px; overflow-wrap: anywhere; }
 .safer-plan-card h2, .compare-basis h2 { margin: 0 0 12px; font-size: var(--text-body); }
 .safer-plan-option { padding-block: 12px; border-block-start: 1px solid var(--color-line); }
 .safer-plan-option h3, .safer-plan-option p { margin: 0 0 8px; font-size: var(--text-body); }
-.compare-report { display: grid; gap: 20px; max-inline-size: 900px; margin-inline: auto; }
+.compare-report { display: grid; gap: 20px; max-inline-size: 960px; margin-inline: auto; }
 .compare-brand { display: none; }
 .compare-date { color: var(--color-text-quiet); margin: 4px 0 0; }
 .compare-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
@@ -18,6 +18,7 @@
   vertical-align: top;
   overflow-wrap: anywhere;
 }
+.compare-table :is(th, td):last-child { background: var(--surface-subtle); }
 .compare-table th { width: 26%; font-weight: var(--weight-strong); }
 .compare-table th[scope="col"]:not(:first-child) { width: 37%; }
 .compare-table th[scope="row"] { color: var(--color-text-quiet); font-size: var(--text-label); }
