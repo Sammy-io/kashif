@@ -1,4 +1,8 @@
 .side-nav {
+  display: none;
+}
+
+.tab-bar {
   position: fixed;
   z-index: 10;
   inset-block-end: 0;
@@ -109,16 +113,57 @@
   color: var(--color-text);
 }
 
-@media (max-width: 479px) {
-  .top-bar-note {
+.top-bar-mark .mark {
+  inline-size: 28px;
+  block-size: 28px;
+}
+
+.top-bar-back {
+  min-inline-size: var(--tap-size);
+  min-block-size: var(--tap-size);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+@media screen and (max-width: 767px) {
+  .top-bar-note,
+  .top-bar-action,
+  .top-bar-path > strong,
+  .top-bar-path > strong + span,
+  .top-bar-business + span,
+  .top-bar-back ~ .top-bar-mark,
+  .top-bar-back ~ .top-bar-path .top-bar-business {
+    display: none;
+  }
+
+  .top-bar-path span:last-child,
+  .top-bar-business {
+    color: var(--color-text);
+    font-weight: var(--weight-strong);
+  }
+
+  .top-bar:not(:has(.top-bar-back)) .top-bar-path:has(.top-bar-business) span:last-child {
     display: none;
   }
 }
 
 @media screen and (min-width: 768px) {
+  .tab-bar,
+  .top-bar-mark,
+  .top-bar-back {
+    display: none !important;
+  }
+
   .side-nav {
+    position: fixed;
+    z-index: 10;
     inset-block: 0;
-    inset-inline-end: auto;
+    inset-inline-start: 0;
+    display: flex;
+    background: var(--color-page);
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
@@ -126,7 +171,6 @@
     inline-size: var(--rail-width);
     padding-block: 20px;
     overflow-y: auto;
-    border-block-start: 0;
     border-inline-end: 1px solid var(--color-line);
   }
 
@@ -154,6 +198,7 @@
 
 @media print {
   .side-nav,
+  .tab-bar,
   .top-bar {
     display: none !important;
   }
