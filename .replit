@@ -1,0 +1,7 @@
+# Lets Replit's Run button start the app. The port matches vite.config.js.
+modules = ["nodejs-22"]
+run = "npm ci && npm run dev"
+
+[[ports]]
+localPort = 5173
+externalPort = 80
