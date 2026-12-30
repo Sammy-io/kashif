@@ -52,6 +52,8 @@
   --rail-width: 80px;
   --duration-instant: 120ms;
   --duration-component: 200ms;
+  --duration-screen: 300ms;
+  --duration-chart: 500ms;
 }
 
 /* The owner's own choice wins. "system" sets no data-theme and follows the device. */

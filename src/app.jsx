@@ -124,7 +124,7 @@ export function App() {
     return <Auth key={hash} page={route.id} expired={['expired', 'sent', 'done'].some((key) => route.query.has(key))} />;
   }
   if (isPublic) return <Legal page={route.id} />;
-  if (route.id === 'onboarding' && saved) return <Onboarding onBusinessChange={changeBusiness} />;
+  if (route.id === 'onboarding' && saved && decisionState) return <Onboarding business={saved.business} onBusinessChange={changeBusiness} onLoadDemo={loadDemo} />;
 
   const comparisonKind = route.query.get('plan');
   const openComparison = (_draft, kind) => {

@@ -177,8 +177,17 @@ export function Transactions({ addNow, example }) {
   );
 }
 
+const itemTypes = (t) => ({
+  salary: t('Salary', 'راتب'), rent: t('Rent', 'إيجار'), utility: t('Utility', 'خدمة'), supplier: t('Supplier', 'مورّد'),
+  subscription: t('Subscription', 'اشتراك'), sales: t('Sales', 'مبيعات'), custom: t('Custom', 'آخر'),
+});
+// The example's lines carry no category of their own.
+const demoTypes = { rent: 'rent', salaries: 'salary', electricityAndGas: 'utility', counterSales: 'sales' };
+const typeOf = (item) => item.category ?? demoTypes[item.demoName];
+
 export function Recurring({ model, saved, onBusinessChange }) {
   const t = useT();
+  const types = itemTypes(t);
   const [editing, setEditing] = useState(null);
   const [stopping, setStopping] = useState(null);
   const [toast, say] = useToast();
@@ -186,29 +195,44 @@ export function Recurring({ model, saved, onBusinessChange }) {
   const cheques = [...new Map(model.business.checks.map((c) => [`${c.direction}|${c.who}`, c])).values()];
   const rowsFor = (direction) => [
     ...items.filter((i) => i.direction === direction).map((i) => ({
-      key: i.id, item: i, next: t.day(i.howOften === 'every-day' ? model.dates[0] : `${model.months[0]}-${String(i.dayOfMonth).padStart(2, '0')}`), name: i.name,
+      key: i.id, item: i, category: types[typeOf(i)] ?? '—', next: t.day(i.howOften === 'every-day' ? model.dates[0] : `${model.months[0]}-${String(i.dayOfMonth).padStart(2, '0')}`), name: i.name,
       how: i.howOften === 'every-day' ? t('Every day', 'كل يوم') : t(`Monthly, day ${i.dayOfMonth}`, `شهرياً، يوم ${i.dayOfMonth}`),
       amount: t.signed(direction === 'in' ? i.amount : -i.amount),
     })),
     ...cheques.filter((c) => c.direction === direction).map((c) => ({
-      key: c.id, next: t.day(c.date), name: `${c.who} · ${t('by cheque', 'بشيك')}`, how: t(`Cheque, day ${Number(c.date.slice(8))}`, `شيك، يوم ${Number(c.date.slice(8))}`), amount: t.signed(direction === 'in' ? c.amount : -c.amount),
+      key: c.id, category: t('By cheque', 'بشيك'), next: t.day(c.date), name: `${c.who} · ${t('by cheque', 'بشيك')}`, how: t(`Cheque, day ${Number(c.date.slice(8))}`, `شيك، يوم ${Number(c.date.slice(8))}`), amount: t.signed(direction === 'in' ? c.amount : -c.amount),
     })),
   ];
+  // Cheques and monthly lines can be the same money, so only cheques are added for suppliers.
+  const month = model.months[0];
+  const monthly = (direction) => model.payments.filter((p) => p.direction === direction && p.date.startsWith(month)).reduce((sum, p) => sum + p.amount, 0);
+  const daily = items.filter((i) => i.howOften === 'every-day' && i.direction === 'in').reduce((sum, i) => sum + i.amount, 0);
+  const add = (category) => setEditing({ direction: category === 'sales' ? 'in' : 'out', howOften: 'once-a-month', dayOfMonth: 1, name: '', amount: 0, category });
   // The owner's own entries are edited by saved id, so demo names are not baked in.
   const write = (regularItems) => onBusinessChange({ ...saved, regularItems });
-  const columns = [[t('Next', 'القادم'), 'next'], [t('Item', 'البند'), 'name'], [t('Frequency', 'التكرار'), 'how'], [t('Amount', 'المبلغ'), 'amount', 'is-end']];
+  const columns = [[t('Next', 'القادم'), 'next'], [t('Item', 'البند'), 'name'], [t('Category', 'الفئة'), 'category'], [t('Frequency', 'التكرار'), 'how'], [t('Amount', 'المبلغ'), 'amount', 'is-end']];
 
   return (
     <div className="stack">
       <PageHead title={t('Recurring items', 'البنود المتكررة')} note={t('Money that repeats. Kashif uses it in your forecast.', 'المبالغ التي تتكرر، وتدخل في توقعك.')}>
-        <button type="button" className="btn is-primary" onClick={() => setEditing({ direction: 'out', howOften: 'once-a-month', dayOfMonth: 1, name: '', amount: 0 })}>{t('Add recurring item', 'أضف بنداً متكرراً')} +</button>
+        <button type="button" className="btn is-primary" onClick={() => add('custom')}>{t('Add recurring item', 'أضف بنداً متكرراً')} +</button>
       </PageHead>
       <FinanceTabs current="recurring" />
+      <p className="quiet">{t(`Monthly payments: ${t.jod(monthly('out'))}`, `الدفعات الشهرية: ${t.jod(monthly('out'))}`)}{daily > 0 && ` · ${t(`Every day in: ${t.jod(daily)}`, `الدخل اليومي: ${t.jod(daily)}`)}`}</p>
       {[['out', t('Money out', 'المصاريف')], ['in', t('Money in', 'الدخل')]].map(([direction, title]) => (
         <section key={direction}><h2>{title}</h2>
           <Table columns={columns} rows={rowsFor(direction)} onRow={(row) => row.item && setEditing(row.item)} />
         </section>
       ))}
+      {[['subscription', t('Subscriptions', 'الاشتراكات'), t('Add a subscription', 'أضف اشتراكاً')], ['custom', t('Custom expenses', 'مصاريف أخرى'), t('Add a custom expense', 'أضف مصروفاً آخر')]].map(([category, title, action]) => {
+        const found = items.filter((i) => i.direction === 'out' && i.category === category);
+        return (
+          <section key={category} className="section-head">
+            <strong>{title} · {found.length ? found.map((i) => i.name).join('، ') : t('none recorded', 'لا يوجد')}</strong>
+            <button type="button" className="btn is-ghost" onClick={() => add(category)}>{action} <Arrow /></button>
+          </section>
+        );
+      })}
       <p className="quiet">{t('Items paid by cheque are the same money as the cheque. They are counted once.', 'البنود المدفوعة بشيك هي نفس مبلغ الشيك، وتُحسب مرة واحدة.')}</p>
       {editing && <RecurringForm item={editing} onClose={() => setEditing(null)} onStop={() => { setStopping(editing); setEditing(null); }}
         onSave={(next) => { write(next.id ? saved.regularItems.map((i) => (i.id === next.id ? next : i)) : [...saved.regularItems, { ...next, id: crypto.randomUUID() }]); setEditing(null); say(t('Saved', 'تم الحفظ')); }} />}
@@ -230,6 +254,8 @@ function RecurringForm({ item, onSave, onStop, onClose }) {
   const [direction, setDirection] = useState(item.direction);
   const [howOften, setHowOften] = useState(item.howOften);
   const [day, setDay] = useState(item.dayOfMonth ?? 1);
+  const [category, setCategory] = useState(typeOf(item) ?? 'custom');
+  const types = itemTypes(t);
   const [tried, setTried] = useState(false);
   const fils = parseDinars(value).fils;
   const save = () => {
@@ -237,12 +263,15 @@ function RecurringForm({ item, onSave, onStop, onClose }) {
     const dayOfMonth = howOften === 'every-day' ? null : Math.min(31, Math.max(1, Math.floor(Number(day)) || 1));
     // A renamed example line stops following the language: it is the owner's now.
     const { demoName, ...rest } = item;
-    if (name.trim() && fils) onSave({ ...rest, ...(name === item.name && demoName ? { demoName } : {}), name: name.trim(), amount: fils, direction, howOften, dayOfMonth });
+    if (name.trim() && fils) onSave({ ...rest, ...(name === item.name && demoName ? { demoName } : {}), name: name.trim(), amount: fils, direction, howOften, dayOfMonth, category });
   };
   return (
     <Drawer title={item.id ? t(`Edit ${item.name}`, `تعديل ${item.name}`) : t('New recurring item', 'بند متكرر جديد')} onClose={onClose}
       actions={<><button type="button" className="btn is-primary" onClick={save}>{t('Save', 'حفظ')}</button>{item.id && <button type="button" className="btn" onClick={onStop}>{t('Stop repeating', 'إيقاف التكرار')}</button>}<button type="button" className="btn is-ghost" onClick={onClose}>{t('Cancel', 'إلغاء')}</button></>}>
       <Choices label={t('Type', 'النوع')} value={direction} onChange={setDirection} options={[['out', t('Expense', 'مصروف')], ['in', t('Income', 'دخل')]]} />
+      <div className="field"><span>{t('Category', 'الفئة')}</span>
+        <Choices label={t('Category', 'الفئة')} value={category} onChange={(next) => { setCategory(next); setDirection(next === 'sales' ? 'in' : 'out'); }} options={Object.entries(types)} />
+      </div>
       <Field label={t('Name', 'الاسم')} placeholder={t('e.g. Oven maintenance', 'مثال: صيانة الفرن')} value={name} onChange={(e) => setName(e.target.value)} error={tried && !name.trim() && t('Enter a name', 'أدخل اسماً')} />
       <Field label={t('Amount', 'المبلغ')} unit={t('JOD', 'دينار')} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} error={tried && !fils && t('Enter an amount above zero', 'أدخل مبلغاً أكبر من صفر')} />
       <Field label={t('Frequency', 'التكرار')} options={[['once-a-month', t('Monthly', 'شهري')], ['every-day', t('Daily', 'يومي')]]} value={howOften} onChange={(e) => setHowOften(e.target.value)} />
@@ -266,6 +295,8 @@ export function Balances({ model, sample }) {
   const [open, setOpen] = useState(null);
   const [paying, setPaying] = useState(false);
   const [value, setValue] = useState('');
+  const [method, setMethod] = useState('cash');
+  const [paidOn, setPaidOn] = useState('2026-12-30');
   const [toast, say] = useToast();
   const owed = (side) => records.filter((r) => r.side === side).reduce((sum, r) => sum + r.total - r.paid, 0) * FILS;
   const record = records.find((r) => r.id === open);
@@ -288,7 +319,7 @@ export function Balances({ model, sample }) {
         <p className="notice is-caution">{t('Sample records to show the layout. They are not yours and are not in any forecast.', 'قيود عيّنة لعرض الشكل. ليست قيودك ولا تدخل في أي توقع.')}</p>
         {[['in', t('Customers', 'الزبائن')], ['out', t('Suppliers', 'الموردون')]].map(([side, name]) => (
           <section key={side}><h2>{name} · {t(`${t.jod(owed(side))} outstanding`, `المتبقي ${t.jod(owed(side))}`)}</h2>
-            <Table onRow={(row) => { setOpen(row.key); setPaying(false); setValue(''); }}
+            <Table onRow={(row) => { setOpen(row.key); setPaying(false); setValue(''); setMethod('cash'); }}
               columns={[[t('Name', 'الاسم'), 'name'], [t('Due', 'الاستحقاق'), 'due'], [t('Urgency', 'الأولوية'), 'urgency'], [t('Outstanding', 'المتبقي'), 'left', 'is-end']]}
               rows={records.filter((r) => r.side === side && r.total > r.paid).map((r) => ({ key: r.id, name: t(r.en, r.ar), due: t.day(r.due), urgency: urgency(r), left: t.jod((r.total - r.paid) * FILS) }))} />
           </section>
@@ -317,8 +348,12 @@ export function Balances({ model, sample }) {
           {paying ? <>
             <p>{t(record.en, record.ar)} · {t(`${t.jod(left * FILS)} outstanding`, `المتبقي ${t.jod(left * FILS)}`)}</p>
             <Field label={t('Amount received', 'المبلغ المستلم')} unit={t('JOD', 'دينار')} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} hint={paid && paid <= left ? t(`${t.jod((left - paid) * FILS)} will remain outstanding`, `يبقى ${t.jod((left - paid) * FILS)}`) : null} error={paid > left && t('More than is outstanding', 'أكبر من المتبقي')} />
-            <Field label={t('Paid by', 'طريقة الدفع')} options={[['cash', t('Cash', 'نقداً')], ['bank', t('Bank transfer', 'تحويل بنكي')]]} />
+            <Field label={t('Date', 'التاريخ')} type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
+            <div className="field"><span>{t('Paid by', 'طريقة الدفع')}</span>
+              <Choices label={t('Paid by', 'طريقة الدفع')} value={method} onChange={setMethod} options={[['cash', t('Cash', 'نقداً')], ['bank', t('Bank transfer', 'تحويل بنكي')], ['cheque', t('Cheque', 'شيك')]]} />
+            </div>
             <p className="quiet">{t('Paid by cheque? Add it under Cheques. The balance is then covered and not counted twice.', 'دُفع بشيك؟ أضفه ضمن الشيكات ليُغطى الرصيد ولا يُحسب مرتين.')}</p>
+            {method === 'cheque' && <a className="text-link" href="#/finances/cheques">{t('Add the cheque', 'أضف الشيك')} <Arrow /></a>}
           </> : (
             <Rows items={[[t('Invoice total', 'قيمة الفاتورة'), t.jod(record.total * FILS)], [t('Paid so far', 'المدفوع'), t.jod(record.paid * FILS)], [t('Outstanding', 'المتبقي'), t.jod(left * FILS)], [t('Due', 'الاستحقاق'), t.date(record.due)], [t('Phone', 'الهاتف'), t('Not added', 'غير مضاف')]].map(([title, v]) => ({ title, value: v }))} />
           )}
