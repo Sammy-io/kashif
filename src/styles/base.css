@@ -25,8 +25,13 @@ body {
 h1 {
   margin: 0;
   font-size: var(--text-heading);
-  font-weight: var(--weight-strong);
-  line-height: 1.4;
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+}
+
+input,
+select {
+  accent-color: var(--action-primary);
 }
 
 :focus-visible {
@@ -35,8 +40,31 @@ h1 {
 }
 
 .page {
-  max-inline-size: var(--page-width);
+  max-inline-size: calc(var(--page-width) + var(--page-gutter) * 2);
   margin-inline: auto;
-  padding-block: 32px;
+  padding-block: 24px 32px;
   padding-inline: var(--page-gutter);
+}
+
+/* Room for the side menu from tablet up, and for the bottom bar on a phone. */
+@media screen and (max-width: 767px) {
+  body {
+    padding-block-end: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+@media screen and (min-width: 768px) {
+  body {
+    padding-inline-start: var(--rail-width);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

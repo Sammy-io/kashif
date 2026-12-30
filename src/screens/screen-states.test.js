@@ -29,7 +29,7 @@ function render(Component,props,language='en',hash='#/my-money') {
   finally { globalThis.window=previous; }
 }
 test('All routes show an actual loading frame before saved data is read',()=>{
-  for(const language of ['ar','en']) for(const screenId of ['my-money','try-decision','compare']) {
+  for(const language of ['ar','en']) for(const screenId of ['today','my-money','try-decision','compare','settings']) {
     const html=render(App,{},language,'#/'+screenId);
     assert.ok(html.includes('aria-busy="true"'));
     assert.ok(!html.includes('0 JOD'));
@@ -141,3 +141,21 @@ test('Integrated safer card contains the detailed reasons and both original Comp
   }
 });
 
+
+test('Today shows the engine baseline in both languages, and nothing invented when empty',async ()=>{
+  const {Today}=await vite.ssrLoadModule('/src/screens/today/today.jsx');
+  for(const language of ['ar','en']){
+    const business=bakery(language);
+    const draft=draftFor(business,language);
+    const html=render(Today,{business,decisionState:{draft,status:'ready'}},language);
+    const other=render(Today,{business:bakery(language==='ar'?'en':'ar'),decisionState:{draft,status:'ready'}},language);
+    assert.ok(other.includes(language==='ar'?'الإيجار':'Rent'));
+    assert.ok(html.includes('10,000') && html.includes('5,400') && html.includes('3,400'));
+    assert.ok(!html.includes('insight-banner'));
+    draft.buy.enabled=true;
+    assert.ok(render(Today,{business,decisionState:{draft,status:'ready'}},language).includes('insight-banner'));
+    const blank=empty();
+    const none=render(Today,{business:blank,decisionState:{draft:draftFor(blank,language),status:'ready'}},language);
+    assert.ok(none.includes('#/my-money') && !none.includes('forecast-chart') && !none.includes('class="metrics"'));
+  }
+});
