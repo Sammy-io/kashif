@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bars } from '../chart.jsx';
 import { useT } from '../lib.js';
-import { Empty, Field, Metrics, PageHead, Rows, Table } from '../ui.jsx';
+import { Empty, Field, Metrics, PageHead, Rows, Spinner, Table } from '../ui.jsx';
 import { readCsv } from './import.jsx';
 
 const sample = [3400, 3200, 4100, 4300, 4200, 3600, 3500, 3700, 4000, 4100, 4300, 4600].map((value, i) => [`2026-${String(i + 1).padStart(2, '0')}`, value]);
@@ -76,7 +76,7 @@ export function Sales() {
         <Rows title={t('Entered so far', 'ما أُدخل حتى الآن')} empty={t('No months yet.', 'لا أشهر بعد.')} items={months.map(([m, v]) => ({ key: m, title: `${short(m)} ${m.slice(0, 4)}`, value: num(v) }))} />
         <div className="actions"><button type="button" className="btn is-primary" disabled={!months.length} onClick={() => setStep('success')}>{t('Save and analyse', 'احفظ وحلّل')}</button><button type="button" className="btn is-ghost" onClick={() => setStep('empty')}>{t('Back', 'رجوع')}</button></div>
       </>}
-      {step === 'importing' && <div className="state" role="status"><span className="spinner" aria-hidden="true" /><strong>{t('Importing your sales…', 'جارٍ استيراد المبيعات…')}</strong><p className="quiet">{t('Checking dates, amounts and missing days.', 'نتحقق من التواريخ والمبالغ والأيام الناقصة.')}</p></div>}
+      {step === 'importing' && <div className="state" role="status"><Spinner /><strong>{t('Importing your sales…', 'جارٍ استيراد المبيعات…')}</strong><p className="quiet">{t('Checking dates, amounts and missing days.', 'نتحقق من التواريخ والمبالغ والأيام الناقصة.')}</p></div>}
       {step === 'mapping' && <>
         <h2>{t('Check your columns', 'تحقق من الأعمدة')}</h2>
         <p className="quiet">{t('The first column is the date and the second is the amount.', 'العمود الأول هو التاريخ والثاني هو المبلغ.')}</p>

@@ -74,7 +74,7 @@ export function Cheques({ model, saved, onBusinessChange, status, setStatus }) {
       {cheque && !asking && (
         <Drawer title={t('Cheque details', 'تفاصيل الشيك')} onClose={() => setOpen(null)}
           actions={<button type="button" className="btn" onClick={() => { setAdding(saved.checks.find((c) => c.id === cheque.id)); setOpen(null); }}>{t('Edit cheque', 'تعديل الشيك')}</button>}>
-          <Rows items={[[t('Counterparty', 'الطرف الآخر'), cheque.who], [t('Amount', 'المبلغ'), t.jod(cheque.amount)], [t('Direction', 'الاتجاه'), directionText(cheque)], [t('Due date', 'تاريخ الاستحقاق'), t.date(cheque.date)], [t('Status', 'الحالة'), statePill(cheque)]].map(([title, value]) => ({ title, value }))} />
+          <Rows items={[[t('Counterparty', 'الطرف الآخر'), cheque.who], [t('Amount', 'المبلغ'), t.jod(cheque.amount)], [t('Direction', 'الاتجاه'), directionText(cheque)], [t('Due date', 'تاريخ الاستحقاق'), t.date(cheque.date)], [t('Cheque number', 'رقم الشيك'), cheque.number || t('Not added', 'غير مضاف')], [t('Bank', 'البنك'), cheque.bank || t('Not added', 'غير مضاف')], [t('Status', 'الحالة'), statePill(cheque)]].map(([title, value]) => ({ title, value }))} />
           {stateOf(cheque) === 'pending' && (cheque.date < asOf ? (
             <div className="panel"><h3>{t('What happened?', 'ماذا حدث؟')}</h3><p className="quiet">{t('These change your actual records.', 'هذا يغيّر قيودك الفعلية.')}</p>
               <div className="actions"><button type="button" className="btn is-primary" onClick={() => setAsking('cleared')}>{t('Mark as cleared', 'تم صرفه')}</button><button type="button" className="btn" onClick={() => setAsking('bounced')}>{t('Record as bounced', 'سجّله مرتجعاً')}</button></div></div>
@@ -111,13 +111,15 @@ function ChequeForm({ cheque, model, onSave, onClose }) {
   const [who, setWho] = useState(cheque.who);
   const [value, setValue] = useState(cheque.amount ? String(cheque.amount / FILS) : '');
   const [date, setDate] = useState(cheque.date);
+  const [number, setNumber] = useState(cheque.number ?? '');
+  const [bank, setBank] = useState(cheque.bank ?? '');
   const [tried, setTried] = useState(false);
   const fils = parseDinars(value).fils;
   const save = () => {
     setTried(true);
     if (!who.trim() || !fils || !date) return;
-    const { demoName, ...rest } = cheque;
-    onSave({ ...rest, ...(who === cheque.who && demoName ? { demoName } : {}), direction, who: who.trim(), amount: fils, date });
+    const { demoName, number: _number, bank: _bank, ...rest } = cheque;
+    onSave({ ...rest, ...(who === cheque.who && demoName ? { demoName } : {}), direction, who: who.trim(), amount: fils, date, ...(number.trim() && { number: number.trim() }), ...(bank.trim() && { bank: bank.trim() }) });
   };
   return (
     <Drawer title={cheque.id ? t('Edit cheque', 'تعديل الشيك') : t('Add cheque', 'أضف شيكاً')} onClose={onClose}
@@ -126,6 +128,8 @@ function ChequeForm({ cheque, model, onSave, onClose }) {
       <Field label={t('Who is it from?', 'ممّن هو؟')} value={who} onChange={(e) => setWho(e.target.value)} error={tried && !who.trim() && t('Enter a name', 'أدخل اسماً')} />
       <Field label={t('Amount', 'المبلغ')} unit={t('JOD', 'دينار')} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} error={tried && !fils && t('Enter an amount above zero', 'أدخل مبلغاً أكبر من صفر')} />
       <Field label={t('Due date', 'تاريخ الاستحقاق')} type="date" min={model.dates[0]} value={date} onChange={(e) => setDate(e.target.value)} hint={t('Choose the date written on the cheque', 'اختر التاريخ المكتوب على الشيك')} error={tried && !date && t('Choose a date', 'اختر تاريخاً')} />
+      <Field label={t('Cheque number (optional)', 'رقم الشيك (اختياري)')} placeholder={t('Not added', 'غير مضاف')} inputMode="numeric" dir="ltr" value={number} onChange={(e) => setNumber(e.target.value)} />
+      <Field label={t('Bank (optional)', 'البنك (اختياري)')} placeholder={t('Not added', 'غير مضاف')} value={bank} onChange={(e) => setBank(e.target.value)} />
     </Drawer>
   );
 }

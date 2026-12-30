@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Chart } from '../chart.jsx';
 import { bounceChanges, equipmentChanges, FILS, hiringChanges, incomingCheques, useStored, useT, withChanges } from '../lib.js';
-import { Arrow, Disclosure, Empty, Field, Metrics, PageHead, Pill, Rows, Table, useToast } from '../ui.jsx';
+import { Arrow, Disclosure, Empty, Field, Metrics, PageHead, Pill, Rows, Table, useToast, Spinner } from '../ui.jsx';
 import { parseDinars } from '../../money/money.js';
 
 function Steps({ current }) {
@@ -139,13 +139,23 @@ export function DecisionLab({ kind, view, model }) {
   const [form, setForm] = useDecisionForm(kind, model);
   const [tried, setTried] = useState(false);
   const [toast, say] = useToast();
+  const [working, setWorking] = useState(false);
+  // A short, cancellable pause so the answer visibly replaces the form. None with reduced motion.
+  useEffect(() => {
+    if (!working) return undefined;
+    const still = document.documentElement.hasAttribute('data-still') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => { setWorking(false); window.location.hash = `#/decide/${kind}?view=result`; }, still ? 0 : 400);
+    return () => clearTimeout(timer);
+  }, [working, kind]);
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
-  const go = (next) => { window.location.hash = `#/decide/${kind}${next ? `?view=${next}` : ''}`; };
-  const monthOptions = model.months.map((m) => [m, `${t.month(m)} ${m.slice(0, 4)}`]);
+  const passed = kind !== 'cheque' && form.month < model.months[0];
+  // A month saved earlier stays visible, so the owner can see what has to change.
+  const monthOptions = [...(passed ? [form.month] : []), ...model.months].map((m) => [m, `${t.month(m)} ${m.slice(0, 4)}`]);
   const title = { equipment: t('Buy equipment', 'شراء معدّات'), hiring: t('Hire an employee', 'توظيف موظف'), cheque: t('Bounced cheque', 'شيك مرتجع') }[kind];
 
   const errors = {};
-  if (kind !== 'cheque' && !amount(form.cost)) errors.cost = t('Enter an amount above zero', 'أدخل مبلغاً أكبر من صفر');
+  if (kind !== 'cheque' && !amount(form.cost)) errors.cost = t('Enter an amount greater than 0.', 'أدخل مبلغاً أكبر من 0.');
+  if (passed) errors.month = t(`This month has passed. Choose ${t.month(model.months[0])} ${model.months[0].slice(0, 4)} or later.`, `هذا الشهر انتهى. اختر ${t.month(model.months[0])} ${model.months[0].slice(0, 4)} أو ما بعده.`);
   if (kind === 'equipment' && !form.name.trim()) errors.name = t('Give it a short name', 'أعطه اسماً قصيراً');
   if (kind === 'hiring' && !form.role.trim()) errors.role = t('Enter the role', 'أدخل الوظيفة');
   if (kind === 'cheque' && !chequeSet(model, form).length) errors.customer = t('No incoming cheque to test', 'لا يوجد شيك وارد لاختباره');
@@ -154,6 +164,15 @@ export function DecisionLab({ kind, view, model }) {
 
   // A result can only be shown for details that make sense.
   if (view && ready) return <Result kind={kind} view={view} model={model} form={form} title={title} />;
+
+  if (working) return (
+    <div className="stack">
+      <div className="section-head"><Steps current={3} /><button type="button" className="btn is-ghost" onClick={() => setWorking(false)}><Arrow back /> {t('Cancel', 'إلغاء')}</button></div>
+      <PageHead title={title} note={t('Testing your decision against your six-month cash flow.', 'نختبر قرارك على تدفقك النقدي لستة أشهر.')} />
+      <div className="state" role="status"><Spinner /><strong>{t('Calculating your forecast…', 'جارٍ حساب توقعك…')}</strong><p className="quiet">{t('This takes a few seconds. You can cancel at any time.', 'يستغرق ذلك لحظات، ويمكنك الإلغاء في أي وقت.')}</p></div>
+      <div className="skeleton" aria-hidden="true"><i /><i /><i /></div>
+    </div>
+  );
 
   const customers = [...new Set(incomingCheques(model).map((c) => c.who))].map((w) => [w, w]);
   return (
@@ -165,19 +184,19 @@ export function DecisionLab({ kind, view, model }) {
         cheque: t('Tell Kashif which cheque you are counting on.', 'أخبر كاشف أي شيك تعتمد عليه.'),
       }[kind]} />
       <div className="split">
-        <form noValidate onSubmit={(e) => { e.preventDefault(); setTried(true); if (ready) go('result'); }}>
-          {tried && !ready && <p className="notice is-risk" role="alert">{t(`${Object.keys(errors).length} things to fix before Kashif can calculate`, `${Object.keys(errors).length} أمور يجب تصحيحها قبل الحساب`)}</p>}
+        <form noValidate onSubmit={(e) => { e.preventDefault(); setTried(true); if (ready) setWorking(true); }}>
+          {tried && !ready && <p className="notice is-risk" role="alert">{t(`${Object.keys(errors).length} things to fix before Kashif can calculate`, `${Object.keys(errors).length} أمور يجب تصحيحها قبل الحساب`)}. {t('Your other details are saved.', 'بقية التفاصيل محفوظة.')}</p>}
           {kind === 'equipment' && <>
             <Field label={t('What are you buying?', 'ماذا ستشتري؟')} placeholder={t('e.g. Deck oven', 'مثال: فرن أرضي')} hint={t('A short name so you can find it later', 'اسم قصير لتجده لاحقاً')} error={shown.name} value={form.name} onChange={set('name')} />
             <Field label={t('Cost', 'السعر')} unit={t('JOD', 'دينار')} inputMode="decimal" placeholder="0" hint={t('Total price including delivery and installation', 'السعر الكامل شاملاً التوصيل والتركيب')} error={shown.cost} value={form.cost} onChange={set('cost')} />
             <Field label={t('How will you pay?', 'كيف ستدفع؟')} options={[['once', t('Full amount now', 'المبلغ كاملاً الآن')], ['split', t('Three monthly instalments', '3 أقساط شهرية')]]} hint={t('Full amount or monthly instalments', 'دفعة واحدة أو أقساط شهرية')} value={form.method} onChange={set('method')} />
-            <Field label={t('When?', 'متى؟')} options={monthOptions} hint={t('The month the money leaves your account', 'الشهر الذي يخرج فيه المبلغ من حسابك')} value={form.month} onChange={set('month')} />
+            <Field label={t('When?', 'متى؟')} options={monthOptions} hint={t('The month the money leaves your account', 'الشهر الذي يخرج فيه المبلغ من حسابك')} value={form.month} onChange={set('month')} error={errors.month} />
           </>}
           {kind === 'hiring' && <>
             <Field label={t('Role', 'الوظيفة')} placeholder={t('e.g. Baker', 'مثال: خبّاز')} hint={t('The job you are hiring for', 'المسمى الوظيفي المطلوب')} error={shown.role} value={form.role} onChange={set('role')} />
             <Field label={t('Monthly cost per person', 'التكلفة الشهرية للموظف')} unit={t('JOD', 'دينار')} inputMode="decimal" hint={t('Salary plus social security', 'الراتب مع الضمان الاجتماعي')} error={shown.cost} value={form.cost} onChange={set('cost')} />
             <Field label={t('Number of people', 'عدد الموظفين')} type="number" min="1" max="20" hint={t('How many start together', 'كم موظفاً سيبدأ معاً')} value={form.people} onChange={set('people')} />
-            <Field label={t('Start month', 'شهر البدء')} options={monthOptions} hint={t(`Salaries are paid on day ${model.business.salaryDay}`, `تُدفع الرواتب يوم ${model.business.salaryDay}`)} value={form.month} onChange={set('month')} />
+            <Field label={t('Start month', 'شهر البدء')} options={monthOptions} hint={t(`Salaries are paid on day ${model.business.salaryDay}`, `تُدفع الرواتب يوم ${model.business.salaryDay}`)} value={form.month} onChange={set('month')} error={errors.month} />
           </>}
           {kind === 'cheque' && <>
             <Field label={t('Customer', 'الزبون')} options={customers.length ? customers : [['', t('No cheques yet', 'لا شيكات بعد')]]} hint={t('Who wrote the cheque', 'صاحب الشيك')} error={shown.customer} value={form.customer} onChange={set('customer')} />
@@ -185,7 +204,7 @@ export function DecisionLab({ kind, view, model }) {
             <Field label={t('Will you recover it later?', 'هل ستحصّله لاحقاً؟')} options={[['never', t('Not within six months', 'ليس خلال ستة أشهر')], ...monthOptions.slice(1)]} hint={t('Kashif plans for the cautious answer', 'يخطط كاشف للإجابة الأحوط')} value={form.recover} onChange={set('recover')} />
           </>}
           <div className="actions is-sticky">
-            <button type="submit" className="btn is-primary">{t('Show me the effect', 'أرني الأثر')} <Arrow /></button>
+            <button type="submit" className="btn is-primary">{tried && !ready ? t('Fix the values', 'صحّح القيم') : t('Show me the effect', 'أرني الأثر')} <Arrow /></button>
             <button type="button" className="btn is-ghost" onClick={() => { setForm(examples(t, model, false)[kind]); say(t('Example filled in', 'عُبّئ المثال')); }}>{t('Fill with example', 'عبّئ بمثال')}</button>
             <button type="button" className="btn is-ghost" onClick={() => setForm(examples(t, model, true)[kind])}>{t('See a safe example', 'شاهد مثالاً آمناً')}</button>
           </div>

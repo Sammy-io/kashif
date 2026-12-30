@@ -12,7 +12,7 @@ a { color: inherit; }
 .display.is-plain { color: var(--color-text); }
 :lang(ar) .display, .display:lang(ar) { line-height: 1.4; }
 
-.stack { display: flex; flex-direction: column; gap: 24px; min-inline-size: 0; animation: fade-in 220ms ease-out; }
+.stack { display: flex; flex-direction: column; gap: 24px; min-inline-size: 0; animation: fade-in var(--duration-screen) ease-out; }
 .stack .stack { animation: none; }
 .stack > p, .stack > section > p { margin: 0; }
 @keyframes fade-in { from { opacity: 0; } }
@@ -174,7 +174,15 @@ dialog.dialog { inline-size: min(440px, calc(100% - 32px)); border-radius: 12px;
 .state p { margin: 0; }
 .state.is-risk { border-color: var(--status-risk); }
 .state.is-safe { border-color: var(--status-safe); }
-.spinner { inline-size: 24px; block-size: 24px; border: 3px solid var(--color-line); border-block-start-color: var(--color-text); border-radius: 50%; animation: spin 800ms linear infinite; }
+.spinner { position: relative; inline-size: 24px; block-size: 24px; animation: spin 800ms steps(4, end) infinite; }
+.spinner i { position: absolute; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--color-text); }
+.spinner i:nth-child(1) { inset-block-start: 9px; inset-inline-end: 0; }
+.spinner i:nth-child(2) { inset-block-end: 0; inset-inline-start: 9px; opacity: 0.65; }
+.spinner i:nth-child(3) { inset-block-start: 9px; inset-inline-start: 0; opacity: 0.4; }
+.spinner i:nth-child(4) { inset-block-start: 0; inset-inline-start: 9px; opacity: 0.2; }
+.skeleton { display: flex; flex-direction: column; gap: 12px; }
+.skeleton i { block-size: 56px; border-radius: var(--corner-card); background: var(--surface-subtle); animation: pulse 1200ms ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.45; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--color-line); border-radius: var(--corner-card); background: var(--surface-elevated); }
@@ -204,6 +212,7 @@ dialog.dialog { inline-size: min(440px, calc(100% - 32px)); border-radius: 12px;
   /* The main action stays within reach above the bottom bar. */
   .actions.is-sticky, .settings-save.is-sticky { position: sticky; z-index: 5; inset-block-end: calc(64px + env(safe-area-inset-bottom)); padding-block: 10px; background: var(--color-page); }
   .actions.is-sticky .btn.is-primary { flex: 1 1 100%; }
+  body:not(:has(.tab-bar)) .actions.is-sticky { inset-block-end: env(safe-area-inset-bottom); }
 }
 
 .tabs { display: flex; gap: 4px; overflow-x: auto; border-block-end: 1px solid var(--color-line); }
@@ -230,7 +239,7 @@ dialog.dialog { inline-size: min(440px, calc(100% - 32px)); border-radius: 12px;
 .chart svg *, .breakeven svg * { vector-effect: non-scaling-stroke; }
 .chart .grid { stroke: var(--chart-grid); }
 .limit { stroke: var(--status-risk); stroke-dasharray: 5 4; }
-.line { fill: none; stroke: var(--chart-line-primary); stroke-width: 2; stroke-linejoin: round; transition: d 500ms ease-out; }
+.line { fill: none; stroke: var(--chart-line-primary); stroke-width: 2; stroke-linejoin: round; transition: d var(--duration-chart) ease-in-out, stroke var(--duration-chart) ease-in-out; }
 .line.is-dashed { stroke: var(--chart-line-secondary); stroke-dasharray: 4 4; stroke-width: 1.5; }
 .line.is-risk { stroke: var(--status-risk); }
 .line.is-safe { stroke: var(--status-safe); }
@@ -383,4 +392,22 @@ dialog.dialog { inline-size: min(440px, calc(100% - 32px)); border-radius: 12px;
 
 @media print {
   .stack { animation: none; }
+}
+
+/* Motion: the first forecast rises once, a broken limit thickens, and the read day grows. */
+.reveal .bars i { transform-origin: bottom; animation: rise var(--duration-chart) ease-in-out 150ms backwards; }
+@keyframes rise { from { transform: scaleY(0); } }
+.chart-plot:has(.line.is-risk) .limit { stroke-width: 2; }
+.chart-marker { transition: transform var(--duration-instant) ease-out; }
+.chart-plot:hover .chart-marker { transform: scale(1.4); }
+@media print { .reveal .bars i { animation: none; } }
+
+/* On a phone a deeper screen pushes in from the side it reads towards. */
+@media screen and (max-width: 767px) {
+  body:has(.top-bar-back) .page > .stack { animation: push var(--duration-screen) ease-out; }
+}
+@keyframes push { from { opacity: 0; transform: translateX(24px); } }
+@keyframes push-rtl { from { opacity: 0; transform: translateX(-24px); } }
+@media screen and (max-width: 767px) {
+  [dir='rtl'] body:has(.top-bar-back) .page > .stack { animation-name: push-rtl; }
 }

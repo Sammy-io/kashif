@@ -159,6 +159,9 @@ export function useToast() {
   return [<p key="toast" className="toast" role="status" hidden={!message}>{message}</p>, setMessage];
 }
 
+// The design's four turning dots.
+export const Spinner = () => <span className="spinner" aria-hidden="true"><i /><i /><i /><i /></span>;
+
 export function Empty({ title, note, children, tone }) {
   return (
     <div className={tone ? `state is-${tone}` : 'state'}>
